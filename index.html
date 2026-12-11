@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.10</title>
+<title>VIZIR Muhasebe V5.11</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -38,11 +38,19 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 .rule-box{background:#f7f9fc;border:1px solid var(--line);padding:10px;border-radius:9px}.finance-layout-row{display:grid;grid-template-columns:minmax(100px,1fr) auto auto auto;gap:5px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.finance-layout-row:last-child{border-bottom:0}.finance-layout-row .btn{min-height:34px;padding:6px 9px;font-size:12px}.finance-layout-row .btn.reveal{background:#e4f5ec;color:#086b4b}.finance-layout-row .hidden-label{color:var(--sub);font-size:11px}.feeCompact{padding:7px 10px!important;min-height:auto!important;align-self:start}.feeCompact .kpi{font-size:15px;margin-top:2px}.feeCompact .sub{font-size:10px}.line{border-top:1px solid var(--line);margin:10px 0}.empty{text-align:center;padding:15px;color:var(--sub);font-size:12px}
 .product-period-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}.product-period-switch button{border:1px solid var(--line);border-radius:9px;background:#edf1f6;min-height:41px;font-weight:750;color:var(--ink)}.product-period-switch button.active{background:var(--navy);color:white}.product-total{background:#f2f6fa;border-radius:9px;padding:10px;margin-top:9px}.day-report-head,.day-report-row{display:grid;grid-template-columns:minmax(86px,1fr) minmax(83px,1fr) minmax(83px,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.day-report-head{font-size:11px;color:var(--sub);font-weight:750}.day-report-row:last-child{border-bottom:0}.day-report-row .right{font-variant-numeric:tabular-nums}
 .finance-section-control{display:grid;grid-template-columns:minmax(95px,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}.finance-section-control:last-child{border:0}.finance-section-control button{min-width:82px}.receivable-card{border-left:3px solid #07875e}.receivable-amount{font-size:20px;font-weight:820;margin:8px 0}.history-row{border-bottom:1px solid var(--line);padding:8px 0}.history-row:last-child{border:0}
+.open-account-button{border:1px solid var(--line);background:#f6f8fb;color:var(--ink);border-radius:10px;padding:10px 5px;min-height:68px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.open-account-button.active{border:2px solid var(--green);background:#e5f5ec}
+.open-account-button b{font-size:13px;overflow-wrap:anywhere}
+.open-account-button small{font-size:12px;font-weight:750;color:var(--green)}
+.open-account-items{margin:9px 0}
+.open-account-banner{background:#e5f5ec;border:1px solid #b7e3ce;border-radius:11px;padding:11px;margin-top:11px}
+.open-account-banner .kpi{font-size:24px}
+.open-account-hint{margin:8px 0 0;font-size:12px;color:var(--sub)}
 @media(max-width:380px){nav button{font-size:10px}.kpi{font-size:18px}.reportRow{font-size:11px;grid-template-columns:minmax(72px,1fr) 32px minmax(66px,.85fr) minmax(66px,.85fr)}.line-edit{grid-template-columns:minmax(75px,1fr) 55px 80px 31px;gap:3px}.line-edit input{font-size:14px} .card{padding:10px}}
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.10</span></div></header>
+<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.11</span></div></header>
 <nav>
 <button class="active" data-tab="quick">Hızlı Satış</button>
 <button data-tab="finance">Muhasebe</button>
@@ -55,6 +63,20 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
  <div class="card" style="background:#e7f6ee"><div class="sub">BUGÜNKÜ CİRO</div><div class="kpi green" id="todaySales">0 ₺</div></div>
  <div class="card"><div class="sub">BUGÜNKÜ KÂR</div><div class="kpi" id="todayProfit">0 ₺</div></div>
 </div>
+<div class="card" id="openAccountCard">
+<div class="row between"><h2 style="margin:0">👥 Açık Hesaplar</h2><span class="tag" id="openAccountCount">0 açık</span></div>
+<p class="sub" style="margin:8px 0">Müşteri adına hesap aç; sonradan yeni siparişler ekle. Ödeme alınınca satış cirona işlenir.</p>
+<div class="row"><input id="newAccountName" maxlength="70" placeholder="Müşteri adı (örn. Ahmet)" autocomplete="off"><button class="btn good" id="createOpenAccount">Hesap Aç</button></div>
+<div id="openAccountsList" class="grid3" style="margin-top:10px"></div>
+<div id="activeAccountPanel" class="open-account-banner" hidden>
+  <div class="row between"><b id="activeAccountName">Müşteri</b><button class="btn soft small" id="leaveOpenAccount">Normal Satışa Dön</button></div>
+  <div class="open-account-items" id="activeAccountItems"></div>
+  <div class="row between"><b>Hesap Toplamı</b><div class="kpi" id="activeAccountTotal">0 ₺</div></div>
+  <p class="open-account-hint">Yeni ürünleri aşağıdaki sepetten hesaba ekle. Ödeme alırken yöntem seç:</p>
+  <div class="grid2" style="margin:10px 0"><button class="pay active" data-payment="cash">💵 Nakit</button><button class="pay" data-payment="card">💳 Kart</button></div>
+  <div class="actions"><button class="btn good" id="settleOpenAccount">✓ Ödeme Al · Hesabı Kapat</button><button class="btn soft small" id="cancelOpenAccount">Hesabı İptal Et</button></div>
+</div>
+</div>
 <div class="card"><h2>1 · Kategori Seç</h2><div class="grid3" id="categoriesQuick"></div></div>
 <div class="card"><div class="row between"><h2 id="productTitle">2 · Ürün Seç</h2><span class="tiny">Tek dokunuşla seç</span></div><div class="grid3" id="productsQuick"></div><div id="selection" class="picked" hidden>
 <div class="row between"><b id="selectedName"></b><button class="btn soft small" id="cancelSelection">Kapat</button></div>
@@ -64,7 +86,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 </div></div>
 <div class="card"><div class="row between"><h2>3 · Satış Sepeti</h2><span id="cartCount" class="tag">0 ürün</span></div><div id="cartRows" class="empty">Henüz ürün seçilmedi.</div>
 <div class="line"></div><div class="row between"><b>TOPLAM</b><div class="kpi" id="cartTotal">0 ₺</div></div><div class="row between" style="margin:6px 0 11px"><span class="sub">Kâr</span><b id="cartProfit">0 ₺</b></div>
-<label>4 · Ödeme Yöntemi</label><div class="grid2" style="margin:6px 0 12px"><button class="pay active" data-payment="cash">💵 Nakit</button><button class="pay" data-payment="card">💳 Kart</button></div>
+<label id="paymentLabel">4 · Ödeme Yöntemi</label><div class="grid2" style="margin:6px 0 12px"><button class="pay active" data-payment="cash">💵 Nakit</button><button class="pay" data-payment="card">💳 Kart</button></div>
 <button class="btn good" id="completeSale" style="width:100%">✓ Satışı Tamamla</button>
 </div>
 </section>
@@ -160,17 +182,92 @@ function saleTime(x){const raw=x?.date||x?.createdAt||"";if(typeof raw!=="string
 function sum(xs,k){return xs.reduce((a,x)=>a+Number(x[k]||0),0)}
 function setMoney(s,n){$(s).textContent=money(n)}
 function setNet(s,n){setMoney(s,n);$(s).classList.toggle("redtext",n<0);$(s).classList.toggle("green",n>=0)}
-let db,readOnly=false,chosenCat="coffee",chosenId=null,sellQty=1,payment="cash",cart=[],editing=null,prodEditing=null;
+let db,readOnly=false,chosenCat="coffee",chosenId=null,sellQty=1,payment="cash",cart=[],editing=null,prodEditing=null,activeAccountId=null;
 try{
  const raw=localStorage.getItem(KEY);db=raw?JSON.parse(raw):{transactions:[],debts:[]};
  if(!db||!Array.isArray(db.transactions)||!Array.isArray(db.debts))throw Error("V3 kayıt yapısı hatalı");
  if(db.v4&&(!Array.isArray(db.v4.sales)||!Array.isArray(db.v4.extras)||!Array.isArray(db.v4.fixed)))throw Error("V4 kayıt yapısı hatalı");
- if(db.v5&&(!Array.isArray(db.v5.products)||!Array.isArray(db.v5.receipts)||!Array.isArray(db.v5.categories)))throw Error("V5 kayıt yapısı hatalı");
+ if(db.v5&&(!Array.isArray(db.v5.products)||!Array.isArray(db.v5.receipts)||!Array.isArray(db.v5.categories)||(db.v5.openAccounts!==undefined&&!Array.isArray(db.v5.openAccounts))))throw Error("V5 kayıt yapısı hatalı");
 }catch(e){readOnly=true;db={transactions:[],debts:[]};alert("Kayıtlar okunamadı! Üzerine yazma engellendi. Mevcut yedeğini kontrol et.")}
 function old(){if(!db.v4)db.v4={sales:[],extras:[],fixed:[],rules:{}};return db.v4}
 function current(){if(!db.v5)db.v5={categories:BASE_CATS.map(x=>({...x})),products:STARTERS.map(x=>({...x,id:id(),active:true})),receipts:[]};return db.v5}
-// Alacaklar V5.10'da ayrı kaydedilir; eski borçlar ve satışlar değiştirilmez.
+// Alacaklar eski borçlardan ayrıdır; açık müşteri hesapları da ayrı saklanır.
 function receivables(){const v=current();if(!Array.isArray(v.receivables))v.receivables=[];return v.receivables}
+function openAccounts(){const v=current();if(!Array.isArray(v.openAccounts))v.openAccounts=[];return v.openAccounts}
+function activeAccount(){return openAccounts().find(a=>String(a.id)===String(activeAccountId)&&a.status==="open")||null}
+function openAccountTotal(a){return round((a.items||[]).reduce((total,x)=>total+round(Number(x.price)*Number(x.qty)),0))}
+function switchAccount(accountId){
+ const next=accountId===null?null:openAccounts().find(a=>String(a.id)===String(accountId)&&a.status==="open");
+ if(accountId!==null&&!next)return;
+ if(String(activeAccountId)===String(next?.id||null))return;
+ if(cart.length&&!confirm("Sepette kaydedilmemiş ürünler var. Hesap değiştirirsen sepet temizlenecek. Devam edilsin mi?"))return;
+ cart=[];chosenId=null;activeAccountId=next?.id||null;renderShop();
+}
+function createOpenAccount(){
+ const name=$("newAccountName").value.trim();
+ if(!name)return alert("Müşterinin adını yaz.");
+ const existing=openAccounts().find(a=>a.status==="open"&&a.name.toLocaleLowerCase("tr-TR")===name.toLocaleLowerCase("tr-TR"));
+ if(existing){alert("Bu isimde açık hesap zaten var. Var olan hesabı seç.");return}
+ if(cart.length&&!confirm("Sepette kaydedilmemiş ürünler var. Yeni hesap açınca sepet temizlenecek. Devam edilsin mi?"))return;
+ const newId=id();
+ if(save(()=>openAccounts().push({id:newId,name,createdAt:new Date().toISOString(),status:"open",items:[]}))){
+  cart=[];chosenId=null;activeAccountId=newId;$("newAccountName").value="";renderShop();
+ }
+}
+function addCartToAccount(){
+ const a=activeAccount();if(!a)return alert("Açık müşteri hesabı seç.");
+ if(!cart.length)return alert("Önce ürün ekle.");
+ if(save(()=>{
+  const addedAt=new Date().toISOString();
+  a.items.push(...cart.map(x=>({...JSON.parse(JSON.stringify(x)),addedAt})));
+  a.lastAddedAt=addedAt;
+ })){
+  cart=[];chosenId=null;renderShop();
+ }
+}
+function removeOpenAccountItem(index){
+ const a=activeAccount(),x=a?.items?.[index];if(!x)return;
+ if(!confirm(`${x.name} × ${x.qty} bu hesaptan kaldırılsın mı?`))return;
+ save(()=>{a.items.splice(index,1)})
+}
+function settleOpenAccount(){
+ const a=activeAccount();if(!a)return alert("Önce açık hesap seç.");
+ if(cart.length)return alert("Sepette henüz hesaba eklenmemiş ürünler var. Önce 'Siparişleri Hesaba Ekle' butonuna bas.");
+ if(!a.items.length)return alert("Bu hesapta henüz sipariş yok.");
+ const total=openAccountTotal(a);
+ if(!confirm(`${a.name} için ${money(total)} tutarında ${payment==="cash"?"NAKİT":"KART"} ödeme alındı mı? Hesap kapanıp ciroya eklenecek.`))return;
+ const customerName=a.name;
+ if(save(()=>{
+  current().receipts.unshift({id:id(),day:dayKey(),date:new Date().toISOString(),payment,
+   customerName,openAccountId:a.id,items:JSON.parse(JSON.stringify(a.items)),deleted:false,audit:[]});
+  a.status="closed";a.closedAt=new Date().toISOString();a.items=[];
+ })){
+  activeAccountId=null;cart=[];chosenId=null;renderShop();
+  alert(customerName+" hesabı kapatıldı. Satış ciroya ve ürün raporlarına eklendi.");
+ }
+}
+function cancelOpenAccount(){
+ const a=activeAccount();if(!a)return;
+ if(!confirm(`${a.name} hesabı iptal edilsin mi? İçindeki tahsil edilmemiş ${money(openAccountTotal(a))} tutarındaki siparişler ciroya eklenmeyecek.`))return;
+ if(cart.length&&!confirm("Sepetteki henüz kaydedilmemiş ürünler de temizlensin mi?"))return;
+ if(save(()=>{a.status="cancelled";a.cancelledAt=new Date().toISOString()})){
+  activeAccountId=null;cart=[];chosenId=null;renderShop();
+ }
+}
+function renderOpenAccounts(){
+ const items=openAccounts().filter(a=>a.status==="open");
+ $("openAccountCount").textContent=items.length+" açık";
+ $("openAccountsList").innerHTML=items.map(a=>`<button class="open-account-button ${String(activeAccountId)===String(a.id)?"active":""}" data-account-id="${esc(a.id)}"><b>${esc(a.name)}</b><small>${money(openAccountTotal(a))}</small></button>`).join("")||'<div class="empty" style="grid-column:1/-1">Açık müşteri hesabı yok.</div>';
+ const a=activeAccount();$("activeAccountPanel").hidden=!a;
+ if(a){
+  $("activeAccountName").textContent=a.name+" · Açık Hesap";
+  $("activeAccountItems").innerHTML=(a.items||[]).map((x,i)=>`<div class="entry row"><div class="grow"><b>${esc(x.name)} × ${Number(x.qty)}</b><div class="sub">${money(x.price)} / adet</div></div><b>${money(Number(x.price)*Number(x.qty))}</b><button class="btn soft small" data-open-remove="${i}" aria-label="Hesaptan çıkar">✕</button></div>`).join("")||'<div class="empty">Henüz sipariş eklenmedi.</div>';
+  setMoney("activeAccountTotal",openAccountTotal(a));
+  $("settleOpenAccount").disabled=!a.items?.length;
+ }
+ $("paymentLabel").textContent=a?"Ödeme Yöntemi (Hesabı Kapatırken)":"4 · Ödeme Yöntemi";
+ $("completeSale").textContent=a?"＋ Siparişleri Hesaba Ekle":"✓ Satışı Tamamla";
+}
 const FINANCE_SECTIONS=[
  {id:"financeDailySection",label:"Günlük Ciro ve Kâr"},
  {id:"financeStatsSection",label:"Ciro / Kâr Bilgi Kutucukları"},
@@ -244,7 +341,7 @@ function updatePricePreview(){const p=product(chosenId);if(!p)return;const n=num
 function selectedQty(d){sellQty=Math.max(1,Math.min(9999,sellQty+d));$("sellQty").textContent=sellQty;updatePricePreview()}
 function addToCart(){const p=product(chosenId),price=num($("sellPrice").value);if(!p||!Number.isFinite(price)||price<0||!Number.isInteger(sellQty)||sellQty<1){alert("Geçerli fiyat ve adet gir.");return}
  cart.push({productId:p.id,name:p.name,category:p.category,price:round(price),qty:sellQty,method:p.method,value:p.value});chosenId=null;renderShop()}
-function completeSale(){if(!cart.length)return alert("Önce sepete ürün ekle.");if(!confirm(`${money(cart.reduce((s,x)=>s+x.price*x.qty,0))} tutarında ${payment==="cash"?"NAKİT":"KART"} satış kaydedilsin mi?`))return;
+function completeSale(){if(activeAccount())return addCartToAccount();if(!cart.length)return alert("Önce sepete ürün ekle.");if(!confirm(`${money(cart.reduce((s,x)=>s+x.price*x.qty,0))} tutarında ${payment==="cash"?"NAKİT":"KART"} satış kaydedilsin mi?`))return;
  if(save(()=>current().receipts.unshift({id:id(),day:dayKey(),date:new Date().toISOString(),payment,items:JSON.parse(JSON.stringify(cart)),deleted:false,audit:[]}))){cart=[];renderShop();alert("Satış kaydedildi.")}}
 function renderShop(){const today=rangeStats({start:dayKey(),end:dayKey()});setMoney("todaySales",today.revenue);setMoney("todayProfit",today.profit-today.fee);const c=visibleCats();if(!c.some(x=>x.id===chosenCat)){chosenCat=c[0]?.id||"";chosenId=null}$("categoriesQuick").innerHTML=c.map(x=>`<button class="category ${chosenCat===x.id?"active":""}" data-cat="${esc(x.id)}">${esc(x.name)}</button>`).join("");
  const list=products().filter(p=>p.active&&!p.deleted&&p.category===chosenCat);$("productTitle").textContent="2 · "+catName(chosenCat)+" Ürünleri";
@@ -255,7 +352,7 @@ function renderShop(){const today=rangeStats({start:dayKey(),end:dayKey()});setM
  $("cartRows").className=cart.length?"":"empty";
  $("cartRows").innerHTML=cart.map((x,i)=>`<div class="entry row"><div class="grow"><b>${esc(x.name)} × ${x.qty}</b><div class="sub">Birim ${money(x.price)} · Kâr ${money(unitProfit(x)*x.qty)}</div></div><b class="price">${money(x.price*x.qty)}</b><button class="btn soft small" data-cart-remove="${i}" aria-label="Sepetten çıkar">✕</button></div>`).join("")||"Henüz ürün seçilmedi.";
  setMoney("cartTotal",cart.reduce((s,x)=>s+x.price*x.qty,0));setMoney("cartProfit",cart.reduce((s,x)=>s+unitProfit(x)*x.qty,0)-(payment==="card"?round(cart.reduce((s,x)=>s+x.price*x.qty,0)*.03):0));
- document.querySelectorAll(".pay").forEach(b=>b.classList.toggle("active",b.dataset.payment===payment))}
+ document.querySelectorAll(".pay").forEach(b=>b.classList.toggle("active",b.dataset.payment===payment));renderOpenAccounts()}
 function renderFinance(){const range=period(),s=rangeStats(range);$("customRange").hidden=$("reportPeriod").value!=="custom";
  $("rangeLabel").textContent=showDay(range.start)+(range.start!==range.end?" — "+showDay(range.end):"");
  for(const [k,v] of [["rSales",s.revenue],["rGross",s.profit],["rFixed",s.fixed],["rExtra",s.extra],["rFee",s.fee],["rAverage",s.days?s.revenue/s.days:0],["rCash",s.cash],["rCard",s.card],["rUnknown",s.unknown]])setMoney(k,v);setNet("rNet",s.net);
@@ -346,7 +443,7 @@ function renderTransactions(){const day=$("txDay").value||dayKey(),r={start:day,
  const showDeleted=$("showDeleted").checked;
  const currentReceipts=current().receipts.filter(x=>entryDay(x)===day&&(showDeleted||!x.deleted)).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const legacy=old().sales.filter(x=>entryDay(x)===day&&(showDeleted||!x.voided));
- $("txSalesList").innerHTML=currentReceipts.map(r=>{const st=receiptStats(r);return `<div class="entry"><div class="row between"><b>${showDay(entryDay(r))} · ${saleTime(r)} · ${r.payment==="cash"?"💵 Nakit":r.payment==="card"?"💳 Kart":"Ödeme belirsiz"}</b><span class="tag">${st.qty} adet</span></div><div class="sub" style="margin:5px 0">${(r.items||[]).map(x=>esc(x.name)+" × "+x.qty).join(", ")}</div><div class="row between"><b class="price">${money(st.revenue)}</b><span class="green">Kâr ${money(st.profit-(r.payment==="card"?round(st.revenue*.03):0))}</span></div><div class="actions">${r.deleted?`<button class="btn soft small" data-restore-sale="${esc(r.id)}">Geri Yükle</button>`:`<button class="btn soft small" data-edit-sale="${esc(r.id)}">Düzenle</button><button class="btn soft small" data-delete-sale="${esc(r.id)}">Sil</button>`}</div></div>`}).join("")+
+ $("txSalesList").innerHTML=currentReceipts.map(r=>{const st=receiptStats(r);return `<div class="entry"><div class="row between"><b>${showDay(entryDay(r))} · ${saleTime(r)} · ${r.payment==="cash"?"💵 Nakit":r.payment==="card"?"💳 Kart":"Ödeme belirsiz"}</b><span class="tag">${st.qty} adet</span></div><div class="sub" style="margin:5px 0">${r.customerName?"Müşteri: "+esc(r.customerName)+" · ":""}${(r.items||[]).map(x=>esc(x.name)+" × "+x.qty).join(", ")}</div><div class="row between"><b class="price">${money(st.revenue)}</b><span class="green">Kâr ${money(st.profit-(r.payment==="card"?round(st.revenue*.03):0))}</span></div><div class="actions">${r.deleted?`<button class="btn soft small" data-restore-sale="${esc(r.id)}">Geri Yükle</button>`:`<button class="btn soft small" data-edit-sale="${esc(r.id)}">Düzenle</button><button class="btn soft small" data-delete-sale="${esc(r.id)}">Sil</button>`}</div></div>`}).join("")+
  legacy.map(x=>`<div class="entry"><div class="row between"><b>Eski V4: ${esc(x.categoryName||catName(x.category))} · ${saleTime(x)}</b><span class="tag">Ödeme belirsiz</span></div><div class="sub">${Number(x.qty||1)} adet · Eski kategori kaydı</div><div class="row between"><b>${money(x.amount)}</b><span class="green">Kâr ${money(x.profit)}</span></div><div class="actions">${x.voided?`<button class="btn soft small" data-restore-old="${esc(x.id)}">Geri Yükle</button>`:`<button class="btn soft small" data-edit-old="${esc(x.id)}">Düzenle</button><button class="btn soft small" data-delete-old="${esc(x.id)}">Sil</button>`}</div></div>`).join("")||'<div class="empty">Bu tarihte satış kaydı yok.</div>';
  $("txExpenses").innerHTML=old().extras.filter(x=>entryDay(x)===day&&!x.voided).map(x=>`<div class="entry row"><div class="grow"><b>${esc(x.name)}</b><div class="sub">${money(x.amount)}</div></div><button class="btn soft small" data-edit-expense="${esc(x.id)}">Düzenle</button><button class="btn soft small" data-delete-expense="${esc(x.id)}">Sil</button></div>`).join("")||'<div class="empty">Bu gün ekstra gider yok.</div>';
  renderEditPanel()}
@@ -480,7 +577,7 @@ function restoreBackup(e){const file=e.target.files?.[0];if(!file)return;const r
  if(!confirm("UYARI: Mevcut tüm kayıtlar yedekteki verilerle değiştirilecek. Güncel yedek aldın mı?"))return;
  if(readOnly)return alert("Veri okuma hatası var. Otomatik geri yükleme engellendi.");
  const prior=JSON.stringify(db);
- try{localStorage.setItem("vizir_muhasebe_pre_v5_restore",localStorage.getItem(KEY)||prior);localStorage.setItem(KEY,JSON.stringify(value));db=value;editing=null;prodEditing=null;chosenId=null;cart=[];refresh();alert("Yedek geri yüklendi.")}
+ try{localStorage.setItem("vizir_muhasebe_pre_v5_restore",localStorage.getItem(KEY)||prior);localStorage.setItem(KEY,JSON.stringify(value));db=value;editing=null;prodEditing=null;chosenId=null;activeAccountId=null;cart=[];refresh();alert("Yedek geri yüklendi.")}
  catch(err){db=JSON.parse(prior);alert("Geri yükleme başarısız. Önceki veriler korundu.")}
  }catch(err){alert("Bu dosya geçerli bir VIZIR Muhasebe yedeği değil.")}
  finally{e.target.value=""}
@@ -507,6 +604,13 @@ $("addCart").addEventListener("click",addToCart);
 $("cartRows").addEventListener("click",e=>{const b=e.target.closest("[data-cart-remove]");if(b){cart.splice(Number(b.dataset.cartRemove),1);renderShop()}});
 for(const b of document.querySelectorAll(".pay"))b.addEventListener("click",()=>{payment=b.dataset.payment;renderShop()});
 $("completeSale").addEventListener("click",completeSale);
+$("createOpenAccount").addEventListener("click",createOpenAccount);
+$("newAccountName").addEventListener("keydown",e=>{if(e.key==="Enter")createOpenAccount()});
+$("openAccountsList").addEventListener("click",e=>{const b=e.target.closest("[data-account-id]");if(b)switchAccount(b.dataset.accountId)});
+$("activeAccountItems").addEventListener("click",e=>{const b=e.target.closest("[data-open-remove]");if(b)removeOpenAccountItem(Number(b.dataset.openRemove))});
+$("leaveOpenAccount").addEventListener("click",()=>switchAccount(null));
+$("settleOpenAccount").addEventListener("click",settleOpenAccount);
+$("cancelOpenAccount").addEventListener("click",cancelOpenAccount);
 $("reportPeriod").addEventListener("change",renderFinance);
 $("reportAnchor").addEventListener("change",renderFinance);
 $("rangeStart").addEventListener("change",renderFinance);
