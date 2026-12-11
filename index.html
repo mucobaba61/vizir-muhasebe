@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.11</title>
+<title>VIZIR Muhasebe V5.12</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -50,7 +50,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.11</span></div></header>
+<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.12</span></div></header>
 <nav>
 <button class="active" data-tab="quick">Hızlı Satış</button>
 <button data-tab="finance">Muhasebe</button>
@@ -62,6 +62,18 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 <div class="grid2 stats">
  <div class="card" style="background:#e7f6ee"><div class="sub">BUGÜNKÜ CİRO</div><div class="kpi green" id="todaySales">0 ₺</div></div>
  <div class="card"><div class="sub">BUGÜNKÜ KÂR</div><div class="kpi" id="todayProfit">0 ₺</div></div>
+</div>
+<div class="card"><h2>1 · Kategori Seç</h2><div class="grid3" id="categoriesQuick"></div></div>
+<div class="card"><div class="row between"><h2 id="productTitle">2 · Ürün Seç</h2><span class="tiny">Tek dokunuşla seç</span></div><div class="grid3" id="productsQuick"></div><div id="selection" class="picked" hidden>
+<div class="row between"><b id="selectedName"></b><button class="btn soft small" id="cancelSelection">Kapat</button></div>
+<div class="grid2" style="margin-top:10px"><div><label>Satış fiyatı (₺)</label><input id="sellPrice" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label>Adet</label><div class="stepper"><button id="qtyMinus">−</button><b id="sellQty">1</b><button id="qtyPlus">+</button></div></div></div>
+<div class="row between" style="margin:11px 0"><span class="sub">Bu ürünün hesaplanan kârı</span><b id="sellProfit">0 ₺</b></div>
+<button class="btn good" id="addCart" style="width:100%">Sepete Ekle</button>
+</div></div>
+<div class="card"><div class="row between"><h2>3 · Satış Sepeti</h2><span id="cartCount" class="tag">0 ürün</span></div><div id="cartRows" class="empty">Henüz ürün seçilmedi.</div>
+<div class="line"></div><div class="row between"><b>TOPLAM</b><div class="kpi" id="cartTotal">0 ₺</div></div><div class="row between" style="margin:6px 0 11px"><span class="sub">Kâr</span><b id="cartProfit">0 ₺</b></div>
+<label id="paymentLabel">4 · Ödeme Yöntemi</label><div class="grid2" style="margin:6px 0 12px"><button class="pay active" data-payment="cash">💵 Nakit</button><button class="pay" data-payment="card">💳 Kart</button></div>
+<button class="btn good" id="completeSale" style="width:100%">✓ Satışı Tamamla</button>
 </div>
 <div class="card" id="openAccountCard">
 <div class="row between"><h2 style="margin:0">👥 Açık Hesaplar</h2><span class="tag" id="openAccountCount">0 açık</span></div>
@@ -76,18 +88,6 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
   <div class="grid2" style="margin:10px 0"><button class="pay active" data-payment="cash">💵 Nakit</button><button class="pay" data-payment="card">💳 Kart</button></div>
   <div class="actions"><button class="btn good" id="settleOpenAccount">✓ Ödeme Al · Hesabı Kapat</button><button class="btn soft small" id="cancelOpenAccount">Hesabı İptal Et</button></div>
 </div>
-</div>
-<div class="card"><h2>1 · Kategori Seç</h2><div class="grid3" id="categoriesQuick"></div></div>
-<div class="card"><div class="row between"><h2 id="productTitle">2 · Ürün Seç</h2><span class="tiny">Tek dokunuşla seç</span></div><div class="grid3" id="productsQuick"></div><div id="selection" class="picked" hidden>
-<div class="row between"><b id="selectedName"></b><button class="btn soft small" id="cancelSelection">Kapat</button></div>
-<div class="grid2" style="margin-top:10px"><div><label>Satış fiyatı (₺)</label><input id="sellPrice" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label>Adet</label><div class="stepper"><button id="qtyMinus">−</button><b id="sellQty">1</b><button id="qtyPlus">+</button></div></div></div>
-<div class="row between" style="margin:11px 0"><span class="sub">Bu ürünün hesaplanan kârı</span><b id="sellProfit">0 ₺</b></div>
-<button class="btn good" id="addCart" style="width:100%">Sepete Ekle</button>
-</div></div>
-<div class="card"><div class="row between"><h2>3 · Satış Sepeti</h2><span id="cartCount" class="tag">0 ürün</span></div><div id="cartRows" class="empty">Henüz ürün seçilmedi.</div>
-<div class="line"></div><div class="row between"><b>TOPLAM</b><div class="kpi" id="cartTotal">0 ₺</div></div><div class="row between" style="margin:6px 0 11px"><span class="sub">Kâr</span><b id="cartProfit">0 ₺</b></div>
-<label id="paymentLabel">4 · Ödeme Yöntemi</label><div class="grid2" style="margin:6px 0 12px"><button class="pay active" data-payment="cash">💵 Nakit</button><button class="pay" data-payment="card">💳 Kart</button></div>
-<button class="btn good" id="completeSale" style="width:100%">✓ Satışı Tamamla</button>
 </div>
 </section>
 <section id="finance" hidden>
