@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.12</title>
+<title>VIZIR Muhasebe V5.13</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -50,7 +50,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.12</span></div></header>
+<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.13</span></div></header>
 <nav>
 <button class="active" data-tab="quick">Hızlı Satış</button>
 <button data-tab="finance">Muhasebe</button>
@@ -128,7 +128,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 <div id="financeFixedSection"><div class="card"><h2>Aylık Sabit Giderler</h2><p class="sub">Kira, maaş, elektrik gibi aylık giderleri ekle. Seçili dönemde her gün ayın gün sayısına göre paylaştırılır.</p><input id="fixedName" placeholder="Gider adı (örn. kira)" maxlength="90"><div class="row" style="margin-top:8px"><input id="fixedAmount" type="number" inputmode="decimal" min="0" placeholder="Aylık tutar ₺"><button class="btn good" id="fixedAdd">Ekle</button></div><div id="fixedRows" style="margin-top:10px"></div></div></div>
 <div id="financeExtraSection"><div class="card"><h2>Günlük Ekstra Gider</h2><div class="stack"><input id="expenseDay" type="date"><input id="expenseName" placeholder="Harcama açıklaması" maxlength="90"><div class="row"><input id="expenseAmount" type="number" min="0" inputmode="decimal" placeholder="Tutar ₺"><button class="btn good" id="expenseAdd">Ekle</button></div></div><div id="extraSummary" class="sub" style="margin-top:10px"></div><p class="sub">Ürün kârında zaten hesaba katılan malzeme maliyetini ikinci kez gider yazma.</p></div></div>
 <div id="financeDebtsSection"><div class="card"><div class="row between"><h2>Borçlarım</h2><b class="redtext" id="totalDebt">0 ₺</b></div><label>Yeni borçlu</label><input id="debtName" placeholder="Kişi / Firma adı" maxlength="100"><div class="row" style="margin-top:8px"><input id="debtAmount" type="number" min="0" inputmode="decimal" placeholder="Borç tutarı ₺"><button class="btn good" id="debtAdd">Ekle</button></div><div class="row" style="margin:9px 0"><input id="debtDiscount" type="checkbox"><span class="sub">%15 indirim uygula</span><b class="grow right" id="discountPreview"></b></div></div><div id="debtsRows"></div></div>
-<div id="financeReceivablesSection"><div class="card"><div class="row between"><h2>Alacaklarım</h2><b class="green" id="receivableTotal">0 ₺</b></div><p class="sub">Ödeme yapmayan müşterileri buraya ekle; tahsilat geldikçe kalan alacaktan düş.</p><div class="stack"><input id="receivableName" maxlength="100" placeholder="Müşteri / kişi adı"><div class="row"><input id="receivableAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Alacak tutarı ₺"><button id="receivableAdd" class="btn good">Ekle</button></div></div></div><div id="receivableRows"></div></div>
+<div id="financeReceivablesSection"><div class="card"><div class="row between"><h2>Alacaklarım</h2><b class="green" id="receivableTotal">0 ₺</b></div><p class="sub">Tek bakiye: + artırır, − azaltır. Bakiye sıfırın altına da geçebilir.</p><div class="stack"><input id="receivableName" maxlength="100" placeholder="Müşteri / kişi adı"><div class="row"><input id="receivableAmount" type="number" step="0.01" inputmode="decimal" placeholder="Başlangıç bakiyesi ₺ (0 olabilir)"><button id="receivableAdd" class="btn good">Ekle</button></div></div></div><div id="receivableRows"></div></div>
 </section>
 <section id="transactions" hidden>
 <div class="card"><h2>Gün Gün İşlemler</h2><div class="dateNav"><button id="txPrev">‹</button><input type="date" id="txDay"><button id="txNext">›</button></div><div class="grid2" style="margin-top:11px"><div><span class="sub">Günlük ciro</span><div class="kpi" id="txSales">0 ₺</div></div><div><span class="sub">Ürün kârı</span><div class="kpi" id="txProfit">0 ₺</div></div></div><label style="margin-top:10px" class="row"><input type="checkbox" id="showDeleted">Silinen satışları da göster</label></div>
@@ -285,13 +285,33 @@ function renderFinanceSections(){
  $("financeSectionRows").innerHTML=FINANCE_SECTIONS.map(section=>`<div class="finance-section-control"><div><b>${esc(section.label)}</b>${hidden.includes(section.id)?'<div class="tiny">Gizli</div>':''}</div><button class="btn soft small" data-finance-section="${section.id}">${hidden.includes(section.id)?'Göster':'Gizle'}</button></div>`).join("");
 }
 function toggleFinanceSection(s){if(!FINANCE_SECTIONS.some(x=>x.id===s))return;save(()=>{const h=sectionSettings(),i=h.indexOf(s);if(i===-1)h.push(s);else h.splice(i,1)})}
-function addReceivable(){const name=$("receivableName").value.trim(),amount=num($("receivableAmount").value);if(!name||!valid(amount))return alert("Müşteri adı ve geçerli alacak tutarı gir.");if(save(()=>receivables().push({id:id(),name,initial:round(amount),remaining:round(amount),history:[{id:id(),type:"initial",amount:round(amount),date:new Date().toISOString()}]}))){$("receivableName").value="";$("receivableAmount").value=""}}
-function renderReceivables(){const list=receivables();setMoney("receivableTotal",sum(list,"remaining"));$("receivableRows").innerHTML=list.map(r=>{const h=Array.isArray(r.history)?r.history:[];return `<div class="card receivable-card" data-receivable="${esc(r.id)}"><div class="row between"><b>${esc(r.name)}</b><button class="btn soft small" data-rec-action="delete">Sil</button></div><div class="sub">Kalan alacak</div><div class="receivable-amount green">${money(r.remaining)}</div><div class="row"><input class="recValue" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Tutar ₺"><button class="btn good" data-rec-action="collect">Tahsilat −</button><button class="btn soft" data-rec-action="increase">Borç +</button></div><div class="actions"><button class="btn soft small" data-rec-action="history">Ödeme Geçmişi</button><button class="btn soft small" data-rec-action="undo" ${h.length>1?'':'disabled'}>Geri Al</button></div><div class="recHistory" hidden>${h.slice().reverse().map(x=>`<div class="history-row"><div class="sub">${esc(new Date(x.date).toLocaleString("tr-TR"))}</div><b>${x.type==='payment'?'Tahsilat':x.type==='increase'?'Alacak artışı':'İlk alacak'}: ${money(x.amount)}</b></div>`).join('')}</div></div>`}).join("")||'<div class="card empty">Henüz alacak kaydı bulunmuyor.</div>'}
+function addReceivable(){const name=$("receivableName").value.trim(),raw=$("receivableAmount").value.trim(),amount=num(raw);if(!name||raw===""||!Number.isFinite(amount))return alert("Müşteri adı ve geçerli başlangıç bakiyesi gir (0 olabilir).");if(save(()=>receivables().push({id:id(),name,initial:round(amount),remaining:round(amount),history:[{id:id(),type:"initial",amount:round(amount),date:new Date().toISOString()}]}))){$("receivableName").value="";$("receivableAmount").value=""}}
+function renderReceivables(){
+ const list=receivables(), total=sum(list,"remaining");
+ setMoney("receivableTotal",total);
+ $("receivableTotal").classList.toggle("redtext",total<0);
+ $("receivableTotal").classList.toggle("green",total>=0);
+ $("receivableRows").innerHTML=list.map(r=>{
+  const h=Array.isArray(r.history)?r.history:[],balance=Number(r.remaining||0);
+  const label=balance>0?"Alacağım":balance<0?"Borcum":"Hesap sıfır";
+  return `<div class="card receivable-card" data-receivable="${esc(r.id)}">
+   <div class="row between"><b>${esc(r.name)}</b><button class="btn soft small" data-rec-action="delete">Sil</button></div>
+   <div class="sub">${label}</div>
+   <div class="receivable-amount ${balance<0?'redtext':'green'}">${money(balance)}</div>
+   <div class="row"><input class="recValue" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Tutar ₺">
+    <button class="btn soft" data-rec-action="collect" aria-label="Bakiyeyi azalt" title="Bakiyeyi azalt">−</button>
+    <button class="btn good" data-rec-action="increase" aria-label="Bakiyeyi artır" title="Bakiyeyi artır">+</button>
+   </div>
+   <div class="actions"><button class="btn soft small" data-rec-action="history">İşlem Geçmişi</button><button class="btn soft small" data-rec-action="undo" ${h.length>1?'':'disabled'}>Geri Al</button></div>
+   <div class="recHistory" hidden>${h.slice().reverse().map(x=>`<div class="history-row"><div class="sub">${esc(new Date(x.date).toLocaleString("tr-TR"))}</div><b>${x.type==='payment'?'− Azaltma':x.type==='increase'?'+ Artırma':'İlk bakiye'}: ${money(x.amount)}</b></div>`).join('')}</div>
+  </div>`
+ }).join("")||'<div class="card empty">Henüz alacak kaydı bulunmuyor.</div>';
+}
 function receivableAction(card,act){if(!card)return;const r=receivables().find(x=>String(x.id)===card.dataset.receivable);if(!r)return;const hist=Array.isArray(r.history)?r.history:[];
  if(act==='history'){const el=card.querySelector('.recHistory');el.hidden=!el.hidden;return}
  if(act==='delete'){if(!confirm(`${r.name} adlı kişinin tüm alacak ve ödeme geçmişi silinsin mi?`))return;save(()=>current().receivables=receivables().filter(x=>String(x.id)!==String(r.id)));return}
- if(act==='undo'){if(hist.length<=1)return;const last=hist[hist.length-1];if(!confirm('Son alacak işlemi geri alınsın mı?'))return;const n=round(Number(r.remaining)+(last.type==='payment'?last.amount:-last.amount));if(n<0)return alert('Bu işlem geri alınamıyor.');save(()=>{r.remaining=n;r.history.pop()});return}
- const value=num(card.querySelector('.recValue').value);if(!valid(value))return alert('Geçerli tutar gir.');if(act==='collect'&&value>r.remaining)return alert('Tahsilat kalan alacaktan büyük olamaz.');if(!['collect','increase'].includes(act))return;
+ if(act==='undo'){if(hist.length<=1)return;const last=hist[hist.length-1];if(!confirm('Son alacak işlemi geri alınsın mı?'))return;const n=round(Number(r.remaining)+(last.type==='payment'?last.amount:-last.amount));save(()=>{r.remaining=n;r.history.pop()});return}
+ const value=num(card.querySelector('.recValue').value);if(!valid(value))return alert('Geçerli tutar gir.');if(!['collect','increase'].includes(act))return;
  save(()=>{r.remaining=round(Number(r.remaining)+(act==='collect'?-value:value));if(!Array.isArray(r.history))r.history=[];r.history.push({id:id(),type:act==='collect'?'payment':'increase',amount:round(value),date:new Date().toISOString()})})
 }
 function save(change){if(readOnly){alert("Eski veriler okunamadığı için kayıt engellendi.");return false}
