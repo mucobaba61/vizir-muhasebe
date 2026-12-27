@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.16</title>
+<title>VIZIR Muhasebe V5.17</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -91,10 +91,17 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 /* The daily-product subsection can be collapsed independently of the full report. */
 .v516-frame.v516-nested{margin-top:8px}
 .v516-frame.v516-nested>.v516-body>h3:first-child{margin-top:0}
+
+/* V5.17 – clean section controls without text or top toolbars */
+.v516-toolbar{display:none!important}
+.v516-head{min-height:29px;margin-bottom:2px}
+.v516-head .v516-chevron{width:35px;min-width:35px;height:29px;min-height:29px;padding:0;font-size:20px;line-height:1;text-align:center;border:1px solid #dae4ef;background:#eef3f9;color:#1d4666}
+.v516-frame.v516-hidden>.v516-head{min-height:32px}
+#toggleProductTotals,#toggleBarcode,.finance-section-control [data-finance-section],.product-visibility-row [data-product-category-visible]{min-width:35px;width:35px;min-height:30px;padding:2px 0;font-size:19px;line-height:1;text-align:center}
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.16</span></div></header>
+<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.17</span></div></header>
 <nav>
 <button class="active" data-tab="quick">Hızlı Satış</button>
 <button data-tab="finance">Muhasebe</button>
@@ -108,7 +115,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
  <div class="card"><div class="sub">BUGÜNKÜ KÂR</div><div class="kpi" id="todayProfit">0 ₺</div></div>
 </div>
 <div class="card"><h2>1 · Kategori Seç</h2><div class="grid3" id="categoriesQuick"></div></div>
-<div class="card"><div class="row between"><h2 style="margin:0">▥ Barkodlu Hızlı Satış</h2><button class="btn soft small" id="toggleBarcode">Aç / Kapat</button></div>
+<div class="card"><div class="row between"><h2 style="margin:0">▥ Barkodlu Hızlı Satış</h2><button class="btn soft small" id="toggleBarcode" aria-label="Barkod tarayıcıyı aç" title="Barkod tarayıcıyı aç">▾</button></div>
 <div id="barcodePanel" class="barcode-panel" hidden><p class="barcode-hint">Yalnızca satış için barkod tanımlar; stok programındaki adetleri değiştirmez.</p>
  <div class="row"><input id="barcodeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Barkodu okut veya numara gir" aria-label="Barkod numarası"><button id="barcodeLookup" class="btn good">Bul</button></div>
  <div class="actions"><button id="barcodeStart" class="btn good small">📷 Kamerayla Oku</button><button id="barcodeStop" class="btn soft small" hidden>Kamerayı Kapat</button></div>
@@ -155,7 +162,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 <div id="financeDailySection"><div class="card"><h2>Günlük Ciro ve Kâr</h2>
 <div class="dateNav" style="margin-bottom:12px"><button id="dailyCiroPrev" aria-label="Önceki gün">‹</button><input id="dailyCiroDay" type="date" aria-label="Günlük ciro tarihi"><button id="dailyCiroNext" aria-label="Sonraki gün">›</button></div>
 <div class="grid2"><div class="note"><span class="sub">GÜNLÜK CİRO</span><div class="kpi green" id="dailyCiroAmount">0 ₺</div></div><div class="note"><span class="sub">GÜNLÜK KÂR</span><div class="kpi" id="dailyCiroProfit">0 ₺</div></div></div></div></div>
-<details class="card" id="financeSectionSettings"><summary><b>⚙ Muhasebe Bölümlerini Gizle / Göster</b></summary><p class="sub">Gizlediğin bölüm hesaplanmaya devam eder; veri silinmez. Tekrar Göster ile açabilirsin.</p><div id="financeSectionRows"></div><button class="btn soft small" id="financeSectionReset" style="width:100%;margin-top:10px">Tüm Bölümleri Göster</button></details>
+<details class="card" id="financeSectionSettings"><summary><b>⚙ Muhasebe Bölüm Ayarları</b></summary><p class="sub">Gizlediğin bölüm hesaplanmaya devam eder; veri silinmez. Tekrar Göster ile açabilirsin.</p><div id="financeSectionRows"></div><button class="btn soft small" id="financeSectionReset" style="width:100%;margin-top:10px">Tüm Bölümleri Göster</button></details>
 <details class="card" id="financeLayoutSettings"><summary><b>⚙ Bilgi Kutucuklarını Düzenle</b></summary><p class="sub">İstemediğin kutucuğu kaldırabilir, istediğin sıraya taşıyabilirsin. Kaldırılan kutucuk yeniden gösterilebilir; hesaplar ve kayıtlar silinmez.</p><div id="financeLayoutRows"></div><button class="btn soft small" id="financeLayoutReset" style="width:100%;margin-top:9px">Tüm Kutucukları Göster ve Sıralamayı Sıfırla</button></details>
 <div id="financeStatsSection"><div class="grid2 stats" id="financeStatGrid">
 <div class="card"><div class="sub">TOPLAM CİRO</div><div class="kpi green" id="rSales">0 ₺</div></div>
@@ -170,7 +177,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 <div id="financePaymentSection"><div class="card"><h2>Ödeme Türüne Göre Ciro</h2><div class="grid3"><div><div class="sub">💵 Nakit</div><b id="rCash">0 ₺</b></div><div><div class="sub">💳 Kart</div><b id="rCard">0 ₺</b></div><div><div class="sub">Diğer</div><b id="rUnknown">0 ₺</b></div></div></div></div>
 
 <div id="financeProductsSection"><div class="card">
-<div class="product-report-toolbar"><h2>Ürün Bazında Satış Raporu</h2><button class="btn soft small" id="toggleProductTotals" aria-expanded="true" aria-controls="productTotalsBody">Gizle</button></div>
+<div class="product-report-toolbar"><h2>Ürün Bazında Satış Raporu</h2><button class="btn soft small" id="toggleProductTotals" aria-expanded="true" aria-controls="productTotalsBody" aria-label="Ürün raporunu gizle">▴</button></div>
 <div id="productTotalsBody">
 <div class="product-period-switch" aria-label="Ürün raporunun dönemi"><button id="productsAll" class="active" aria-pressed="true">Tüm Zamanlar</button><button id="productsMonthly" aria-pressed="false">Aylık Toplam</button></div>
 <div id="productsMonthPanel" hidden><label for="productsMonth">Rapor ayı</label><div class="dateNav" style="margin-bottom:10px"><button id="productsMonthPrev" aria-label="Önceki ay">‹</button><input id="productsMonth" type="month" min="2026-12" aria-label="Ürün satış raporu ayı"><button id="productsMonthNext" aria-label="Sonraki ay">›</button></div></div>
@@ -347,7 +354,7 @@ function sectionSettings(){const v=current();if(!Array.isArray(v.financeHiddenSe
 function renderFinanceSections(){
  const hidden=sectionSettings();
  for(const section of FINANCE_SECTIONS){const node=$(section.id);if(node)node.hidden=hidden.includes(section.id)}
- $("financeSectionRows").innerHTML=FINANCE_SECTIONS.map(section=>`<div class="finance-section-control"><div><b>${esc(section.label)}</b>${hidden.includes(section.id)?'<div class="tiny">Gizli</div>':''}</div><button class="btn soft small" data-finance-section="${section.id}">${hidden.includes(section.id)?'Göster':'Gizle'}</button></div>`).join("");
+ $("financeSectionRows").innerHTML=FINANCE_SECTIONS.map(section=>`<div class="finance-section-control"><div><b>${esc(section.label)}</b>${hidden.includes(section.id)?'<div class="tiny">Gizli</div>':''}</div><button class="btn soft small" data-finance-section="${section.id}" aria-label="${esc(section.label)} bölümünü ${hidden.includes(section.id)?'göster':'gizle'}" title="${hidden.includes(section.id)?'Göster':'Gizle'}">${hidden.includes(section.id)?'▾':'▴'}</button></div>`).join("");
 }
 function toggleFinanceSection(s){if(!FINANCE_SECTIONS.some(x=>x.id===s))return;save(()=>{const h=sectionSettings(),i=h.indexOf(s);if(i===-1)h.push(s);else h.splice(i,1)})}
 function addReceivable(){const name=$("receivableName").value.trim(),raw=$("receivableAmount").value.trim(),amount=num(raw);if(!name||raw===""||!Number.isFinite(amount))return alert("Müşteri adı ve geçerli başlangıç bakiyesi gir (0 olabilir).");if(save(()=>receivables().push({id:id(),name,initial:round(amount),remaining:round(amount),history:[{id:id(),type:"initial",amount:round(amount),date:new Date().toISOString()}]}))){$("receivableName").value="";$("receivableAmount").value=""}}
@@ -437,7 +444,7 @@ function completeSale(){if(activeAccount())return addCartToAccount();if(!cart.le
 let barcodeScanner=null,barcodeLoading=null,barcodeBusy=false,barcodeVisible=false;
 function normalizeBarcode(value){return String(value??"").trim().replace(/\s+/g,"")}
 function barcodeMsg(msg){$("barcodeMessage").textContent=msg}
-function toggleBarcodePanel(show){barcodeVisible=show;$("barcodePanel").hidden=!show;if(!show)stopBarcodeScanner()}
+function toggleBarcodePanel(show){barcodeVisible=show;$("barcodePanel").hidden=!show;$("toggleBarcode").textContent=show?"▴":"▾";$("toggleBarcode").setAttribute("aria-label",show?"Barkod tarayıcıyı kapat":"Barkod tarayıcıyı aç");$("toggleBarcode").title=show?"Barkod tarayıcıyı kapat":"Barkod tarayıcıyı aç";if(!show)stopBarcodeScanner()}
 async function ensureBarcodeLibrary(){
  if(typeof Html5Qrcode!=="undefined")return;
  if(barcodeLoading)return barcodeLoading;
@@ -564,12 +571,14 @@ function toggleReportCategoryVisibility(catId){
 function renderReportVisibility(groups){
  const settings=productReportSettings();
  $('productTotalsBody').hidden=!!settings.collapsed;
- $('toggleProductTotals').textContent=settings.collapsed?'Göster':'Gizle';
+ $('toggleProductTotals').textContent=settings.collapsed?'▾':'▴';
+ $('toggleProductTotals').setAttribute('aria-label',settings.collapsed?'Ürün raporunu göster':'Ürün raporunu gizle');
+ $('toggleProductTotals').title=settings.collapsed?'Raporu göster':'Raporu gizle';
  $('toggleProductTotals').setAttribute('aria-expanded',String(!settings.collapsed));
  const visible=groups.filter(g=>!settings.hiddenCategories.includes(g.id));
  $('productCategoryVisibility').innerHTML=groups.map(g=>{
  const hidden=settings.hiddenCategories.includes(g.id);
- return `<div class="product-visibility-row"><div><b>${esc(g.name)}</b>${hidden?'<div class="is-hidden">Gizli</div>':''}</div><button class="btn soft small" data-product-category-visible="${esc(g.id)}">${hidden?'Göster':'Gizle'}</button></div>`;
+ return `<div class="product-visibility-row"><div><b>${esc(g.name)}</b>${hidden?'<div class="is-hidden">Gizli</div>':''}</div><button class="btn soft small" data-product-category-visible="${esc(g.id)}" aria-label="${esc(g.name)} kategorisini ${hidden?'göster':'gizle'}" title="${hidden?'Göster':'Gizle'}">${hidden?'▾':'▴'}</button></div>`;
  }).join('')||'<div class="empty">Henüz ürün satışı yok.</div>';
  const areAllOpen=visible.length>0&&visible.every(g=>expandedReportGroups.totals.has(g.id));
  $('toggleAllProductGroups').textContent=areAllOpen?'Tüm Kategorileri Kapat':'Tüm Kategorileri Aç';
@@ -849,7 +858,7 @@ function renderArchive(){
 }
 function downloadBackup(){
  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIZIR_Muhasebe_V5_16_Yedek_"+dayKey()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ a.href=url;a.download="VIZIR_Muhasebe_V5_17_Yedek_"+dayKey()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function restoreBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{
  try{const value=JSON.parse(reader.result);
@@ -988,7 +997,7 @@ function v516Wrap(node,key,label,tab,usesFinanceSettings=false,nested=false){
  const head=document.createElement('div');head.className='v516-head';
  const title=document.createElement('span');title.className='v516-title';title.textContent=label;
  const button=document.createElement('button');
- button.type='button';button.className='btn soft small';
+ button.type='button';button.className='btn soft small v516-chevron';
  button.dataset.v516Toggle=key;
  button.setAttribute('aria-label',label+' bölümünü gizle veya göster');
  const body=document.createElement('div');body.className='v516-body';
@@ -1024,14 +1033,6 @@ function v516Install(){
  // Ayarlar: backups, products, and categories remain reachable at all times through the header controls.
  const settingsNames=['Ürün Yönetimi','Kayıtlı Ürünler','Kategoriler','Yedekleme ve Geri Yükleme'];
  [...document.querySelectorAll('#settings > .card')].forEach((node,i)=>v516Wrap(node,'settings-'+i,settingsNames[i]||'Ayarlar','settings'));
- for(const tab of Object.keys(V516_TABS)){
-  const section=$(tab);if(!section)continue;
-  const toolbar=document.createElement('div');toolbar.className='v516-toolbar';
-  const label=document.createElement('span');label.textContent='Bölümleri Gizle / Göster';
-  const button=document.createElement('button');button.type='button';
-  button.className='btn soft small';button.dataset.v516ShowAll=tab;button.textContent='Tümünü Göster';
-  toolbar.append(label,button);section.insertBefore(toolbar,section.firstChild);
- }
 }
 function v516Render(){
  const hiddenPanels=v516StoredPanels();
@@ -1040,8 +1041,10 @@ function v516Render(){
   const hidden=panel.usesFinanceSettings?financeHidden.includes(key):hiddenPanels.includes(key);
   panel.frame.classList.toggle('v516-hidden',hidden);
   panel.body.hidden=hidden;
-  panel.button.textContent=hidden?'Göster':'Gizle';
+  panel.button.textContent=hidden?'▾':'▴';
   panel.button.setAttribute('aria-expanded',String(!hidden));
+  panel.button.setAttribute('aria-label',panel.frame.querySelector('.v516-title').textContent+(hidden?' bölümünü göster':' bölümünü gizle'));
+  panel.button.title=hidden?'Bölümü göster':'Bölümü gizle';
  }
 }
 function v516Toggle(key){
@@ -1052,19 +1055,10 @@ function v516Toggle(key){
   if(idx<0)hidden.push(key);else hidden.splice(idx,1);
  });
 }
-function v516ShowAll(tab){
- if(!V516_TABS[tab])return;
- save(()=>{
-  const panelKeys=new Set(V516_TABS[tab]);
-  current().uiHiddenPanels=v516StoredPanels().filter(key=>!panelKeys.has(key));
-  if(tab==='finance')current().financeHiddenSections=[];
- });
-}
 document.addEventListener('click',e=>{
  const toggle=e.target.closest('[data-v516-toggle]');
  if(toggle){v516Toggle(toggle.dataset.v516Toggle);return;}
- const showAll=e.target.closest('[data-v516-show-all]');
- if(showAll)v516ShowAll(showAll.dataset.v516ShowAll);
+
 });
 
 // INIT
