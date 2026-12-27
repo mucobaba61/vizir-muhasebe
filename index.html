@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.15</title>
+<title>VIZIR Muhasebe V5.16</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -74,10 +74,27 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 .barcode-found{color:var(--green);font-weight:750;font-size:12px;margin-top:8px}
 .barcode-create{display:grid;gap:9px;margin-top:10px}
 .barcode-create .grid2{align-items:end}
+
+/* V5.16: All major areas have a persistent, reversible quick hide/show control. */
+.v516-frame{margin:0 0 10px;min-width:0}
+.v516-head{display:flex;justify-content:flex-end;align-items:center;gap:8px;min-height:31px;margin:0 1px 4px}
+.v516-title{display:none;color:var(--ink);font-size:13px;font-weight:790;min-width:0;overflow-wrap:anywhere}
+.v516-head .btn{min-height:30px;padding:5px 10px;font-size:11px;flex-shrink:0}
+.v516-frame.v516-hidden{border:1px solid var(--line);background:#fff;border-radius:11px;padding:7px 11px;margin-bottom:8px}
+.v516-frame.v516-hidden>.v516-head{margin:0;justify-content:space-between}
+.v516-frame.v516-hidden>.v516-head .v516-title{display:block}
+.v516-body[hidden]{display:none!important}
+.v516-frame .v516-body>.card:last-child{margin-bottom:0}
+.v516-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;margin-bottom:8px;border-radius:10px;background:#e9eff6}
+.v516-toolbar span{color:#526780;font-size:11px;font-weight:800}
+.v516-toolbar .btn{min-height:32px;font-size:11px;padding:6px 9px}
+/* The daily-product subsection can be collapsed independently of the full report. */
+.v516-frame.v516-nested{margin-top:8px}
+.v516-frame.v516-nested>.v516-body>h3:first-child{margin-top:0}
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.15</span></div></header>
+<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.16</span></div></header>
 <nav>
 <button class="active" data-tab="quick">Hızlı Satış</button>
 <button data-tab="finance">Muhasebe</button>
@@ -832,7 +849,7 @@ function renderArchive(){
 }
 function downloadBackup(){
  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIZIR_Muhasebe_V5_10_Yedek_"+dayKey()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ a.href=url;a.download="VIZIR_Muhasebe_V5_16_Yedek_"+dayKey()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function restoreBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{
  try{const value=JSON.parse(reader.result);
@@ -848,7 +865,7 @@ function restoreBackup(e){const file=e.target.files?.[0];if(!file)return;const r
  finally{e.target.value=""}
  };reader.readAsText(file);
 }
-function refresh(){renderShop();renderFinance();renderTransactions();renderSettings()}
+function refresh(){renderShop();renderFinance();renderTransactions();renderSettings();v516Render()}
 function switchTab(name){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll("main > section").forEach(s=>s.hidden=s.id!==name);refresh()}
 function shiftReport(n){const type=$("reportPeriod").value;
  if(type==="day")$("reportAnchor").value=dayAdd($("reportAnchor").value,n);
@@ -954,7 +971,104 @@ $("productReport").addEventListener("click",reportCategoryAction);
 $("productDayRows").addEventListener("click",reportCategoryAction);
 $("downloadBackup").addEventListener("click",downloadBackup);
 $("restoreFile").addEventListener("change",restoreBackup);
+
+// V5.16 – Inline Gizle/Göster, shared across all four tabs.
+const V516_PANELS=new Map();
+const V516_TABS={quick:[],finance:[],transactions:[],settings:[]};
+function v516StoredPanels(){
+ const v=current();
+ if(!Array.isArray(v.uiHiddenPanels))v.uiHiddenPanels=[];
+ return v.uiHiddenPanels;
+}
+function v516Wrap(node,key,label,tab,usesFinanceSettings=false,nested=false){
+ if(!node||V516_PANELS.has(key))return;
+ const frame=document.createElement('div');
+ frame.className='v516-frame'+(nested?' v516-nested':'');
+ frame.dataset.v516Frame=key;
+ const head=document.createElement('div');head.className='v516-head';
+ const title=document.createElement('span');title.className='v516-title';title.textContent=label;
+ const button=document.createElement('button');
+ button.type='button';button.className='btn soft small';
+ button.dataset.v516Toggle=key;
+ button.setAttribute('aria-label',label+' bölümünü gizle veya göster');
+ const body=document.createElement('div');body.className='v516-body';
+ body.id='v516-body-'+key;
+ button.setAttribute('aria-controls',body.id);
+ head.append(title,button);
+ node.parentNode.insertBefore(frame,node);
+ body.appendChild(node);
+ frame.append(head,body);
+ V516_PANELS.set(key,{frame,button,body,tab,usesFinanceSettings});
+ V516_TABS[tab].push(key);
+}
+function v516Install(){
+ // Hızlı Satış: dashboard, categories, barcode, products, cart and open customer accounts.
+ v516Wrap(document.querySelector('#quick > .grid2.stats'),'quick-summary','Bugünkü Ciro ve Kâr','quick');
+ const quickNames=['Kategori Seçimi','Barkodlu Hızlı Satış','Ürün Seçimi','Satış Sepeti ve Ödeme','Açık Hesaplar'];
+ [...document.querySelectorAll('#quick > .card')].forEach((node,i)=>v516Wrap(node,'quick-'+i,quickNames[i]||'Hızlı Satış Bölümü','quick'));
+ // Muhasebe: reuse previous financeHiddenSections so earlier preferences still work.
+ FINANCE_SECTIONS.forEach(x=>v516Wrap($(x.id),x.id,x.label,'finance',true));
+ // Günlük ürün breakdown can also close independently of the monthly/totals report.
+ const dayHeading=[...document.querySelectorAll('#financeProductsSection > .card > h3')].find(x=>x.textContent.includes('Gün Gün'));
+ if(dayHeading){
+  const dailyBlock=document.createElement('div');
+  dailyBlock.id='v516-products-daily-block';
+  dayHeading.parentNode.insertBefore(dailyBlock,dayHeading);
+  let next=dayHeading;
+  while(next){const following=next.nextSibling;dailyBlock.appendChild(next);next=following}
+  v516Wrap(dailyBlock,'finance-product-daily','Gün Gün Satılan Ürünler','finance',false,true);
+ }
+ // İşlemler: editing panel stays outside the layout control and is never automatically hidden.
+ const transactionNames=['Gün Gün İşlemler','Satış İşlemleri','Günlük Ekstra Giderler'];
+ [...document.querySelectorAll('#transactions > .card:not(#editPanel)')].forEach((node,i)=>v516Wrap(node,'transactions-'+i,transactionNames[i]||'İşlemler','transactions'));
+ // Ayarlar: backups, products, and categories remain reachable at all times through the header controls.
+ const settingsNames=['Ürün Yönetimi','Kayıtlı Ürünler','Kategoriler','Yedekleme ve Geri Yükleme'];
+ [...document.querySelectorAll('#settings > .card')].forEach((node,i)=>v516Wrap(node,'settings-'+i,settingsNames[i]||'Ayarlar','settings'));
+ for(const tab of Object.keys(V516_TABS)){
+  const section=$(tab);if(!section)continue;
+  const toolbar=document.createElement('div');toolbar.className='v516-toolbar';
+  const label=document.createElement('span');label.textContent='Bölümleri Gizle / Göster';
+  const button=document.createElement('button');button.type='button';
+  button.className='btn soft small';button.dataset.v516ShowAll=tab;button.textContent='Tümünü Göster';
+  toolbar.append(label,button);section.insertBefore(toolbar,section.firstChild);
+ }
+}
+function v516Render(){
+ const hiddenPanels=v516StoredPanels();
+ const financeHidden=sectionSettings();
+ for(const [key,panel] of V516_PANELS){
+  const hidden=panel.usesFinanceSettings?financeHidden.includes(key):hiddenPanels.includes(key);
+  panel.frame.classList.toggle('v516-hidden',hidden);
+  panel.body.hidden=hidden;
+  panel.button.textContent=hidden?'Göster':'Gizle';
+  panel.button.setAttribute('aria-expanded',String(!hidden));
+ }
+}
+function v516Toggle(key){
+ const item=V516_PANELS.get(key);if(!item)return;
+ if(item.usesFinanceSettings){toggleFinanceSection(key);return;}
+ save(()=>{
+  const hidden=v516StoredPanels();const idx=hidden.indexOf(key);
+  if(idx<0)hidden.push(key);else hidden.splice(idx,1);
+ });
+}
+function v516ShowAll(tab){
+ if(!V516_TABS[tab])return;
+ save(()=>{
+  const panelKeys=new Set(V516_TABS[tab]);
+  current().uiHiddenPanels=v516StoredPanels().filter(key=>!panelKeys.has(key));
+  if(tab==='finance')current().financeHiddenSections=[];
+ });
+}
+document.addEventListener('click',e=>{
+ const toggle=e.target.closest('[data-v516-toggle]');
+ if(toggle){v516Toggle(toggle.dataset.v516Toggle);return;}
+ const showAll=e.target.closest('[data-v516-show-all]');
+ if(showAll)v516ShowAll(showAll.dataset.v516ShowAll);
+});
+
 // INIT
+v516Install();
 const TODAY=dayKey();
 $("reportAnchor").value=TODAY;$("rangeStart").value=monthOf(TODAY)+"-01";$("rangeEnd").value=TODAY;
 $("productsMonth").value=monthOf(TODAY)<"2026-12"?"2026-12":monthOf(TODAY);$("expenseDay").value=TODAY;$("txDay").value=TODAY;$("productDay").value=TODAY;$("dailyCiroDay").value=TODAY;
