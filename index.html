@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.13</title>
+<title>VIZIR Muhasebe V5.14</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -47,10 +47,25 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 .open-account-banner .kpi{font-size:24px}
 .open-account-hint{margin:8px 0 0;font-size:12px;color:var(--sub)}
 @media(max-width:380px){nav button{font-size:10px}.kpi{font-size:18px}.reportRow{font-size:11px;grid-template-columns:minmax(72px,1fr) 32px minmax(66px,.85fr) minmax(66px,.85fr)}.line-edit{grid-template-columns:minmax(75px,1fr) 55px 80px 31px;gap:3px}.line-edit input{font-size:14px} .card{padding:10px}}
+
+/* V5.14 – compact expandable sections and quick barcode sales */
+.account-toggle,.report-category-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border:0;background:transparent;color:var(--ink);padding:10px 0;gap:8px;font-weight:750;min-height:43px}
+.account-details[hidden],.report-category-items[hidden]{display:none}
+.report-category{border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:8px 0;background:#fff}
+.report-category-toggle .sub{font-size:11px;font-weight:500;margin-top:5px}
+.report-category-items{padding-bottom:7px;border-top:1px solid var(--line)}
+.more-button{display:block;width:100%;margin:9px 0 4px;background:#e7eff8;border:0;color:#1c4264;border-radius:9px;min-height:38px;font-weight:750}
+.account-details{border-top:1px solid var(--line);padding-top:11px}
+.barcode-panel{border:1px solid #bddece;background:#edf8f1;border-radius:11px;padding:11px;margin-top:10px}
+.barcode-view{min-height:90px;overflow:hidden;border-radius:10px;background:#fff;margin:9px 0}
+.barcode-hint{font-size:11px;color:var(--sub);margin:7px 0}
+.barcode-found{color:var(--green);font-weight:750;font-size:12px;margin-top:8px}
+.barcode-create{display:grid;gap:9px;margin-top:10px}
+.barcode-create .grid2{align-items:end}
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.13</span></div></header>
+<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.14</span></div></header>
 <nav>
 <button class="active" data-tab="quick">Hızlı Satış</button>
 <button data-tab="finance">Muhasebe</button>
@@ -64,6 +79,20 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
  <div class="card"><div class="sub">BUGÜNKÜ KÂR</div><div class="kpi" id="todayProfit">0 ₺</div></div>
 </div>
 <div class="card"><h2>1 · Kategori Seç</h2><div class="grid3" id="categoriesQuick"></div></div>
+<div class="card"><div class="row between"><h2 style="margin:0">▥ Barkodlu Hızlı Satış</h2><button class="btn soft small" id="toggleBarcode">Aç / Kapat</button></div>
+<div id="barcodePanel" class="barcode-panel" hidden><p class="barcode-hint">Yalnızca satış için barkod tanımlar; stok programındaki adetleri değiştirmez.</p>
+ <div class="row"><input id="barcodeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Barkodu okut veya numara gir" aria-label="Barkod numarası"><button id="barcodeLookup" class="btn good">Bul</button></div>
+ <div class="actions"><button id="barcodeStart" class="btn good small">📷 Kamerayla Oku</button><button id="barcodeStop" class="btn soft small" hidden>Kamerayı Kapat</button></div>
+ <div id="barcodeCamera" class="barcode-view" hidden></div><p class="barcode-hint" id="barcodeMessage">Kamera için izin ver. Kamera çalışmazsa barkodu elle yazabilirsin.</p>
+ <div id="barcodeNotFound" class="barcode-create" hidden>
+  <b>Yeni ürün – hızlı kayıt</b><div class="sub">Barkod bulunamadı. Ürünü kaydet, ardından satışa devam et.</div>
+  <input id="barcodeNewName" placeholder="Ürün adı" maxlength="90">
+  <select id="barcodeNewCategory" aria-label="Yeni ürünün kategorisi"></select>
+  <div class="grid2"><div><label>Satış fiyatı ₺</label><input id="barcodeNewPrice" type="number" step="0.01" min="0" inputmode="decimal"></div><div><label>Kâr yöntemi</label><select id="barcodeNewMethod"><option value="cost">Maliyetten</option><option value="percent">Yüzde kâr</option><option value="fixed">Sabit kâr / adet</option></select></div></div>
+  <div><label id="barcodeNewValueLabel">Maliyet ₺</label><input id="barcodeNewValue" type="number" step="0.01" min="0" inputmode="decimal"></div>
+  <button class="btn good" id="barcodeCreate">Kaydet ve Satışa Devam Et</button>
+ </div>
+</div></div>
 <div class="card"><div class="row between"><h2 id="productTitle">2 · Ürün Seç</h2><span class="tiny">Tek dokunuşla seç</span></div><div class="grid3" id="productsQuick"></div><div id="selection" class="picked" hidden>
 <div class="row between"><b id="selectedName"></b><button class="btn soft small" id="cancelSelection">Kapat</button></div>
 <div class="grid2" style="margin-top:10px"><div><label>Satış fiyatı (₺)</label><input id="sellPrice" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label>Adet</label><div class="stepper"><button id="qtyMinus">−</button><b id="sellQty">1</b><button id="qtyPlus">+</button></div></div></div>
@@ -113,7 +142,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 
 <div id="financeProductsSection"><div class="card"><h2>Ürün Bazında Satış Raporu</h2>
 <div class="product-period-switch" aria-label="Ürün raporunun dönemi"><button id="productsAll" class="active" aria-pressed="true">Tüm Zamanlar</button><button id="productsMonthly" aria-pressed="false">Aylık Toplam</button></div>
-<div id="productsMonthPanel" hidden><label for="productsMonth">Rapor ayı</label><div class="dateNav" style="margin-bottom:10px"><button id="productsMonthPrev" aria-label="Önceki ay">‹</button><input id="productsMonth" type="month" aria-label="Ürün satış raporu ayı"><button id="productsMonthNext" aria-label="Sonraki ay">›</button></div></div>
+<div id="productsMonthPanel" hidden><label for="productsMonth">Rapor ayı</label><div class="dateNav" style="margin-bottom:10px"><button id="productsMonthPrev" aria-label="Önceki ay">‹</button><input id="productsMonth" type="month" min="2026-12" aria-label="Ürün satış raporu ayı"><button id="productsMonthNext" aria-label="Sonraki ay">›</button></div></div>
 <p class="sub" id="productsPeriodTitle">Tüm zamanların ürün toplamları</p>
 <div class="reportRow headrow"><span>Ürün</span><span class="right">Adet</span><span class="right">Ciro</span><span class="right">Kâr</span></div><div id="productReport"></div>
 <div class="product-total"><div class="reportRow" style="border:0"><b>TOPLAM</b><b class="right" id="productTotalQty">0</b><b class="right" id="productTotalRevenue">0 ₺</b><b class="right green" id="productTotalProfit">0 ₺</b></div></div>
@@ -127,7 +156,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 </div></div>
 <div id="financeFixedSection"><div class="card"><h2>Aylık Sabit Giderler</h2><p class="sub">Kira, maaş, elektrik gibi aylık giderleri ekle. Seçili dönemde her gün ayın gün sayısına göre paylaştırılır.</p><input id="fixedName" placeholder="Gider adı (örn. kira)" maxlength="90"><div class="row" style="margin-top:8px"><input id="fixedAmount" type="number" inputmode="decimal" min="0" placeholder="Aylık tutar ₺"><button class="btn good" id="fixedAdd">Ekle</button></div><div id="fixedRows" style="margin-top:10px"></div></div></div>
 <div id="financeExtraSection"><div class="card"><h2>Günlük Ekstra Gider</h2><div class="stack"><input id="expenseDay" type="date"><input id="expenseName" placeholder="Harcama açıklaması" maxlength="90"><div class="row"><input id="expenseAmount" type="number" min="0" inputmode="decimal" placeholder="Tutar ₺"><button class="btn good" id="expenseAdd">Ekle</button></div></div><div id="extraSummary" class="sub" style="margin-top:10px"></div><p class="sub">Ürün kârında zaten hesaba katılan malzeme maliyetini ikinci kez gider yazma.</p></div></div>
-<div id="financeDebtsSection"><div class="card"><div class="row between"><h2>Borçlarım</h2><b class="redtext" id="totalDebt">0 ₺</b></div><label>Yeni borçlu</label><input id="debtName" placeholder="Kişi / Firma adı" maxlength="100"><div class="row" style="margin-top:8px"><input id="debtAmount" type="number" min="0" inputmode="decimal" placeholder="Borç tutarı ₺"><button class="btn good" id="debtAdd">Ekle</button></div><div class="row" style="margin:9px 0"><input id="debtDiscount" type="checkbox"><span class="sub">%15 indirim uygula</span><b class="grow right" id="discountPreview"></b></div></div><div id="debtsRows"></div></div>
+<div id="financeDebtsSection"><div class="card"><div class="row between"><h2>Borçlarım</h2><b class="redtext" id="totalDebt">0 ₺</b></div><label>Yeni borçlu</label><input id="debtName" placeholder="Kişi / Firma adı" maxlength="100"><div class="row" style="margin-top:8px"><input id="debtAmount" type="number" min="0" inputmode="decimal" placeholder="Borç tutarı ₺"><button class="btn good" id="debtAdd">Ekle</button></div></div><div id="debtsRows"></div></div>
 <div id="financeReceivablesSection"><div class="card"><div class="row between"><h2>Alacaklarım</h2><b class="green" id="receivableTotal">0 ₺</b></div><p class="sub">Tek bakiye: + artırır, − azaltır. Bakiye sıfırın altına da geçebilir.</p><div class="stack"><input id="receivableName" maxlength="100" placeholder="Müşteri / kişi adı"><div class="row"><input id="receivableAmount" type="number" step="0.01" inputmode="decimal" placeholder="Başlangıç bakiyesi ₺ (0 olabilir)"><button id="receivableAdd" class="btn good">Ekle</button></div></div></div><div id="receivableRows"></div></div>
 </section>
 <section id="transactions" hidden>
@@ -142,6 +171,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 <div><label>Kategori</label><select id="pCategory"></select></div>
 <div class="grid2"><div><label>Normal satış fiyatı (₺)</label><input id="pPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div><div><label>Kâr hesaplama şekli</label><select id="pMethod"><option value="cost">Maliyetten hesapla</option><option value="percent">Satışın yüzdesi</option><option value="fixed">Sabit kâr (₺ / adet)</option></select></div></div>
 <div><label id="pValueLabel">Ürün maliyeti (₺)</label><input id="pValue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+<div><label>Ürün barkodu (isteğe bağlı)</label><input id="pBarcode" type="text" inputmode="numeric" autocomplete="off" placeholder="Barkod numarası"></div>
 <div class="note" id="pPreview">Kâr önizlemesi</div><div class="row"><button class="btn good grow" id="productSave">Ürünü Kaydet</button><button class="btn soft" id="productClear">Temizle</button></div>
 </div></div>
 <div class="card"><h2>Ürünlerim</h2><p class="sub">Silinen ürünler satış ekranından kaldırılır; eski satış kayıtları ve raporlar korunur.</p><div id="allProducts"></div></div>
@@ -286,28 +316,32 @@ function renderFinanceSections(){
 }
 function toggleFinanceSection(s){if(!FINANCE_SECTIONS.some(x=>x.id===s))return;save(()=>{const h=sectionSettings(),i=h.indexOf(s);if(i===-1)h.push(s);else h.splice(i,1)})}
 function addReceivable(){const name=$("receivableName").value.trim(),raw=$("receivableAmount").value.trim(),amount=num(raw);if(!name||raw===""||!Number.isFinite(amount))return alert("Müşteri adı ve geçerli başlangıç bakiyesi gir (0 olabilir).");if(save(()=>receivables().push({id:id(),name,initial:round(amount),remaining:round(amount),history:[{id:id(),type:"initial",amount:round(amount),date:new Date().toISOString()}]}))){$("receivableName").value="";$("receivableAmount").value=""}}
+const expandedReceivables=new Set(), expandedDebts=new Set();
 function renderReceivables(){
- const list=receivables(), total=sum(list,"remaining");
+ const list=receivables(),total=sum(list,"remaining");
  setMoney("receivableTotal",total);
  $("receivableTotal").classList.toggle("redtext",total<0);
  $("receivableTotal").classList.toggle("green",total>=0);
  $("receivableRows").innerHTML=list.map(r=>{
   const h=Array.isArray(r.history)?r.history:[],balance=Number(r.remaining||0);
+  const opened=expandedReceivables.has(String(r.id));
   const label=balance>0?"Alacağım":balance<0?"Borcum":"Hesap sıfır";
   return `<div class="card receivable-card" data-receivable="${esc(r.id)}">
-   <div class="row between"><b>${esc(r.name)}</b><button class="btn soft small" data-rec-action="delete">Sil</button></div>
-   <div class="sub">${label}</div>
-   <div class="receivable-amount ${balance<0?'redtext':'green'}">${money(balance)}</div>
-   <div class="row"><input class="recValue" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Tutar ₺">
-    <button class="btn soft" data-rec-action="collect" aria-label="Bakiyeyi azalt" title="Bakiyeyi azalt">−</button>
-    <button class="btn good" data-rec-action="increase" aria-label="Bakiyeyi artır" title="Bakiyeyi artır">+</button>
+   <button type="button" class="account-toggle" data-rec-action="expand" aria-expanded="${opened}"><span>${esc(r.name)}</span><span aria-hidden="true">${opened?'⌃':'⌄'}</span></button>
+   <div class="account-details" ${opened?'':'hidden'}>
+    <div class="row between"><div class="sub">${label}</div><button class="btn soft small" data-rec-action="delete">Sil</button></div>
+    <div class="receivable-amount ${balance<0?'redtext':'green'}">${money(balance)}</div>
+    <div class="row"><input class="recValue" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Tutar ₺">
+     <button class="btn soft" data-rec-action="collect" aria-label="Bakiyeyi azalt">−</button>
+     <button class="btn good" data-rec-action="increase" aria-label="Bakiyeyi artır">+</button></div>
+    <div class="actions"><button class="btn soft small" data-rec-action="history">İşlem Geçmişi</button><button class="btn soft small" data-rec-action="undo" ${h.length>1?'':'disabled'}>Geri Al</button></div>
+    <div class="recHistory" hidden>${h.slice().reverse().map(x=>`<div class="history-row"><div class="sub">${esc(new Date(x.date).toLocaleString("tr-TR"))}</div><b>${x.type==='payment'?'− Azaltma':x.type==='increase'?'+ Artırma':'İlk bakiye'}: ${money(x.amount)}</b></div>`).join('')}</div>
    </div>
-   <div class="actions"><button class="btn soft small" data-rec-action="history">İşlem Geçmişi</button><button class="btn soft small" data-rec-action="undo" ${h.length>1?'':'disabled'}>Geri Al</button></div>
-   <div class="recHistory" hidden>${h.slice().reverse().map(x=>`<div class="history-row"><div class="sub">${esc(new Date(x.date).toLocaleString("tr-TR"))}</div><b>${x.type==='payment'?'− Azaltma':x.type==='increase'?'+ Artırma':'İlk bakiye'}: ${money(x.amount)}</b></div>`).join('')}</div>
-  </div>`
+  </div>`;
  }).join("")||'<div class="card empty">Henüz alacak kaydı bulunmuyor.</div>';
 }
 function receivableAction(card,act){if(!card)return;const r=receivables().find(x=>String(x.id)===card.dataset.receivable);if(!r)return;const hist=Array.isArray(r.history)?r.history:[];
+ if(act==='expand'){const key=String(r.id);if(expandedReceivables.has(key))expandedReceivables.delete(key);else expandedReceivables.add(key);renderReceivables();return}
  if(act==='history'){const el=card.querySelector('.recHistory');el.hidden=!el.hidden;return}
  if(act==='delete'){if(!confirm(`${r.name} adlı kişinin tüm alacak ve ödeme geçmişi silinsin mi?`))return;save(()=>current().receivables=receivables().filter(x=>String(x.id)!==String(r.id)));return}
  if(act==='undo'){if(hist.length<=1)return;const last=hist[hist.length-1];if(!confirm('Son alacak işlemi geri alınsın mı?'))return;const n=round(Number(r.remaining)+(last.type==='payment'?last.amount:-last.amount));save(()=>{r.remaining=n;r.history.pop()});return}
@@ -363,6 +397,93 @@ function addToCart(){const p=product(chosenId),price=num($("sellPrice").value);i
  cart.push({productId:p.id,name:p.name,category:p.category,price:round(price),qty:sellQty,method:p.method,value:p.value});chosenId=null;renderShop()}
 function completeSale(){if(activeAccount())return addCartToAccount();if(!cart.length)return alert("Önce sepete ürün ekle.");if(!confirm(`${money(cart.reduce((s,x)=>s+x.price*x.qty,0))} tutarında ${payment==="cash"?"NAKİT":"KART"} satış kaydedilsin mi?`))return;
  if(save(()=>current().receipts.unshift({id:id(),day:dayKey(),date:new Date().toISOString(),payment,items:JSON.parse(JSON.stringify(cart)),deleted:false,audit:[]}))){cart=[];renderShop();alert("Satış kaydedildi.")}}
+// Kamera taraması için html5-qrcode yalnızca tarama açıldığında HTTPS üzerinden yüklenir.
+// İnternet/kamera yoksa manuel barkod girişleri çalışmaya devam eder.
+let barcodeScanner=null,barcodeLoading=null,barcodeBusy=false,barcodeVisible=false;
+function normalizeBarcode(value){return String(value??"").trim().replace(/\s+/g,"")}
+function barcodeMsg(msg){$("barcodeMessage").textContent=msg}
+function toggleBarcodePanel(show){barcodeVisible=show;$("barcodePanel").hidden=!show;if(!show)stopBarcodeScanner()}
+async function ensureBarcodeLibrary(){
+ if(typeof Html5Qrcode!=="undefined")return;
+ if(barcodeLoading)return barcodeLoading;
+ barcodeLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://unpkg.com/html5-qrcode@2.3.9/html5-qrcode.min.js";
+  script.onload=()=>typeof Html5Qrcode!=="undefined"?resolve():reject(Error("Barkod kütüphanesi yüklenemedi"));
+  script.onerror=()=>reject(Error("Barkod kütüphanesi indirilemedi"));
+  document.head.appendChild(script);
+ }).catch(e=>{barcodeLoading=null;throw e});
+ return barcodeLoading;
+}
+async function stopBarcodeScanner(){
+ barcodeBusy=false;
+ const scanner=barcodeScanner;
+ barcodeScanner=null;
+ if(scanner){try{await scanner.stop()}catch(e){}try{scanner.clear()}catch(e){}}
+ $("barcodeCamera").hidden=true;$("barcodeStop").hidden=true;
+ $("barcodeStart").disabled=false;
+}
+async function startBarcodeScanner(){
+ if(barcodeScanner||barcodeBusy)return;
+ barcodeBusy=true;
+ $("barcodeStart").disabled=true;
+ barcodeMsg("Kamera başlatılıyor…");
+ try{
+  await ensureBarcodeLibrary();
+  if(!barcodeVisible){barcodeBusy=false;return}
+  $("barcodeCamera").hidden=false;
+  const scanner=new Html5Qrcode("barcodeCamera",{verbose:false,useBarCodeDetectorIfSupported:false});
+  barcodeScanner=scanner;
+  const config={fps:10,qrbox:{width:230,height:120},disableFlip:true};
+  await scanner.start({facingMode:"environment"},config,decoded=>{
+   if(!barcodeBusy)return;
+   barcodeBusy=false;
+   const found=normalizeBarcode(decoded);
+   $("barcodeInput").value=found;
+   stopBarcodeScanner().then(()=>barcodeLookup(found));
+  },()=>{});
+  $("barcodeStop").hidden=false;
+  barcodeMsg("Barkodu kameranın önüne tut.");
+ }catch(e){
+  await stopBarcodeScanner();
+  barcodeMsg("Kamera açılamadı. Barkodu elle girerek de satış yapabilirsin.");
+ }
+}
+function barcodeLookup(code){
+ const barcode=normalizeBarcode(code||$("barcodeInput").value);
+ if(!barcode)return alert("Barkod numarasını gir veya kamerayla okut.");
+ $("barcodeInput").value=barcode;
+ const p=products().find(x=>normalizeBarcode(x.barcode)===barcode&&!x.deleted);
+ if(p){
+  $("barcodeNotFound").hidden=true;
+  barcodeMsg("Ürün bulundu: "+p.name+" · "+money(p.price)+". Sepete eklemek için ürünü kontrol et.");
+  if(!p.active||cats().find(c=>c.id===p.category)?.deleted){
+   barcodeMsg("Ürün kayıtlı ama satışa kapalı. Ayarlar'dan ürünü ve kategorisini etkinleştir.");return;
+  }
+  chosenCat=p.category;chosenId=p.id;sellQty=1;renderShop();
+  $("selection").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }else{
+  $("barcodeNotFound").hidden=false;
+  barcodeMsg("Barkod kayıtlı değil. Hızlı ürün kaydı yapabilirsin.");
+  $("barcodeNewCategory").innerHTML=visibleCats().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  $("barcodeNewCategory").value=visibleCats().some(c=>c.id===chosenCat)?chosenCat:visibleCats()[0]?.id||"";
+  $("barcodeNewName").focus();
+ }
+}
+function quickSaveBarcode(){
+ const barcode=normalizeBarcode($("barcodeInput").value);
+ const name=$("barcodeNewName").value.trim(),category=$("barcodeNewCategory").value;
+ const price=num($("barcodeNewPrice").value),method=$("barcodeNewMethod").value,value=num($("barcodeNewValue").value);
+ if(!barcode||!name||!visibleCats().some(c=>c.id===category)||$("barcodeNewPrice").value.trim()===""||$("barcodeNewValue").value.trim()===""||!Number.isFinite(price)||price<0||!Number.isFinite(value)||value<0||(method==="percent"&&value>100))return alert("Barkod, ürün adı, kategori, fiyat ve kâr alanlarını doldur.");
+ if(products().some(p=>normalizeBarcode(p.barcode)===barcode&&!p.deleted))return barcodeLookup(barcode);
+ const newId=id();
+ if(save(()=>products().push({id:newId,name,category,price:round(price),method,value:round(value),barcode,active:true}))){
+  $("barcodeNotFound").hidden=true;$("barcodeNewName").value="";$("barcodeNewPrice").value="";$("barcodeNewValue").value="";
+  chosenCat=category;chosenId=newId;sellQty=1;renderShop();
+  barcodeMsg("Ürün kaydedildi: "+name+". Satış fiyatını kontrol edip Sepete Ekle'ye bas.");
+  $("selection").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }
+}
 function renderShop(){const today=rangeStats({start:dayKey(),end:dayKey()});setMoney("todaySales",today.revenue);setMoney("todayProfit",today.profit-today.fee);const c=visibleCats();if(!c.some(x=>x.id===chosenCat)){chosenCat=c[0]?.id||"";chosenId=null}$("categoriesQuick").innerHTML=c.map(x=>`<button class="category ${chosenCat===x.id?"active":""}" data-cat="${esc(x.id)}">${esc(x.name)}</button>`).join("");
  const list=products().filter(p=>p.active&&!p.deleted&&p.category===chosenCat);$("productTitle").textContent="2 · "+catName(chosenCat)+" Ürünleri";
  $("productsQuick").innerHTML=list.map(p=>`<button class="product" data-product="${esc(p.id)}"><b>${esc(p.name)}</b><span>${money(p.price)}</span></button>`).join("")||'<div class="empty" style="grid-column:1/-1">Bu kategoride ürün yok. Ayarlar’dan ekleyebilirsin.</div>';
@@ -387,8 +508,62 @@ function renderFinance(){const range=period(),s=rangeStats(range);$("customRange
  setMoney("totalDebt",sum(db.debts,"remaining"));renderDebts();renderReceivables();renderFinanceSections()}
 
 let productTotalsMode="all";
+const expandedReportGroups={totals:new Set(),day:new Set()};
+const expandedProductLists={totals:new Set(),day:new Set()};
+function productGroups(range){
+ const grouped=new Map();
+ const ensure=(category,key,name)=>{
+  const catKey=String(category||"other");
+  if(!grouped.has(catKey))grouped.set(catKey,{id:catKey,name:catName(catKey),qty:0,revenue:0,profit:0,products:new Map()});
+  const g=grouped.get(catKey);
+  if(!g.products.has(key))g.products.set(key,{name,qty:0,revenue:0,profit:0});
+  return {g,p:g.products.get(key)};
+ };
+ for(const r of v5Sales(range))for(const x of (r.items||[])){
+  const {g,p}=ensure(x.category,"v5:"+String(x.productId||x.name),x.name);
+  const q=Number(x.qty||0),rev=round(Number(x.price||0)*q),fee=r.payment==="card"?round(rev*.03):0;
+  const profit=round(q*unitProfit(x))-fee;
+  p.qty+=q;p.revenue+=rev;p.profit+=profit;
+  g.qty+=q;g.revenue+=rev;g.profit+=profit;
+ }
+ for(const x of v4Sales(range)){
+  const {g,p}=ensure(x.category,"v4:"+String(x.category),"Eski kategori satışı");
+  const q=Number(x.qty||1),rev=Number(x.amount||0),profit=Number(x.profit||0);
+  p.qty+=q;p.revenue+=rev;p.profit+=profit;
+  g.qty+=q;g.revenue+=rev;g.profit+=profit;
+ }
+ return [...grouped.values()].sort((a,b)=>b.revenue-a.revenue);
+}
+function reportGroupMarkup(groups,kind){
+ const open=expandedReportGroups[kind],showAll=expandedProductLists[kind],limit=kind==="day"?3:4;
+ return groups.map(g=>{
+  const expanded=open.has(g.id),items=[...g.products.values()].sort((a,b)=>b.qty-a.qty||b.revenue-a.revenue);
+  const shown=showAll.has(g.id)?items:items.slice(0,limit);
+  const btn=items.length>limit?`<button class="more-button" data-report-more="${esc(g.id)}" data-kind="${kind}">${showAll.has(g.id)?'Daralt':`Tümünü Göster (${items.length})`}</button>`:'';
+  return `<div class="report-category">
+   <button class="report-category-toggle" data-report-group="${esc(g.id)}" data-kind="${kind}" aria-expanded="${expanded}">
+    <div class="grow"><b>${esc(g.name)}</b><div class="sub">${g.qty.toLocaleString('tr-TR')} adet · Ciro ${money(g.revenue)} · Kâr ${money(g.profit)}</div></div>
+    <span aria-hidden="true">${expanded?'⌃':'⌄'}</span></button>
+   <div class="report-category-items" ${expanded?'':'hidden'}>
+    ${shown.map(p=>`<div class="reportRow"><b>${esc(p.name)}</b><span class="right">${p.qty.toLocaleString('tr-TR')}</span><span class="right">${money(p.revenue)}</span><span class="right green">${money(p.profit)}</span></div>`).join('')}
+    ${btn}
+   </div></div>`;
+ }).join('')||'<div class="empty">Bu dönemde ürün satışı bulunmuyor.</div>';
+}
+function reportCategoryAction(e){
+ const group=e.target.closest('[data-report-group]');
+ const more=e.target.closest('[data-report-more]');
+ const node=group||more;if(!node)return;
+ const kind=node.dataset.kind,key=node.dataset.reportGroup||node.dataset.reportMore;
+ if(!expandedReportGroups[kind]||!expandedProductLists[kind])return;
+ if(group){if(expandedReportGroups[kind].has(key))expandedReportGroups[kind].delete(key);else expandedReportGroups[kind].add(key)}
+ else {if(expandedProductLists[kind].has(key))expandedProductLists[kind].delete(key);else expandedProductLists[kind].add(key)}
+ if(kind==="day")renderProductDay();else renderProductTotals();
+}
 function renderProductTotals(){
- const month=$("productsMonth").value||monthOf(dayKey());
+ const input=$("productsMonth");
+ if(!input.value||input.value<"2026-12")input.value="2026-12";
+ const month=input.value;
  const range=productTotalsMode==="month"
   ?{start:month+"-01",end:month+"-"+String(monthDays(month)).padStart(2,"0")}
   :{start:"1900-01-01",end:"9999-12-31"};
@@ -397,29 +572,15 @@ function renderProductTotals(){
  $("productsAll").setAttribute("aria-pressed",String(productTotalsMode==="all"));
  $("productsMonthly").setAttribute("aria-pressed",String(productTotalsMode==="month"));
  $("productsMonthPanel").hidden=productTotalsMode!=="month";
+ $("productsMonthPrev").disabled=month<="2026-12";
  $("productsPeriodTitle").textContent=productTotalsMode==="month"?
-  new Date(month+"-01T12:00:00").toLocaleDateString("tr-TR",{month:"long",year:"numeric"})+" · Ürün toplamları":
-  "Tüm zamanların ürün toplamları";
- const grouped=new Map();
- for(const r of v5Sales(range))for(const x of r.items||[]){
-  const key="v5:"+String(x.productId||x.name);
-  const g=grouped.get(key)||{name:x.name,qty:0,revenue:0,profit:0};
-  const qty=Number(x.qty||0),revenue=round(qty*Number(x.price||0));
-  g.qty+=qty;g.revenue+=revenue;
-  g.profit+=round(qty*unitProfit(x))-(r.payment==="card"?round(revenue*.03):0);
-  grouped.set(key,g);
- }
- // V4 kayıtlarında ürün adı yerine kategori adı vardır; kaydı kaybetmeden ayrı gösterilir.
- for(const x of v4Sales(range)){
-  const key="v4:"+String(x.category),g=grouped.get(key)||{name:"Eski V4: "+String(x.categoryName||catName(x.category)),qty:0,revenue:0,profit:0};
-  g.qty+=Number(x.qty||1);g.revenue+=Number(x.amount||0);g.profit+=Number(x.profit||0);
-  grouped.set(key,g);
- }
- const rows=[...grouped.values()].sort((a,b)=>b.qty-a.qty||b.revenue-a.revenue);
- $("productReport").innerHTML=rows.map(x=>`<div class="reportRow"><b>${esc(x.name)}</b><span class="right">${x.qty}</span><span class="right">${money(x.revenue)}</span><span class="right green">${money(x.profit)}</span></div>`).join("")||'<div class="empty">Bu dönemde ürün satışı bulunmuyor.</div>';
- $("productTotalQty").textContent=rows.reduce((s,x)=>s+x.qty,0).toLocaleString("tr-TR");
- setMoney("productTotalRevenue",rows.reduce((s,x)=>s+x.revenue,0));
- setMoney("productTotalProfit",rows.reduce((s,x)=>s+x.profit,0));
+  new Date(month+"-01T12:00:00").toLocaleDateString("tr-TR",{month:"long",year:"numeric"})+" · Kategorilere göre ürün toplamları":
+  "Tüm zamanlar · Kategorilere göre ürün toplamları";
+ const groups=productGroups(range);
+ $("productReport").innerHTML=reportGroupMarkup(groups,"totals");
+ $("productTotalQty").textContent=groups.reduce((s,x)=>s+x.qty,0).toLocaleString("tr-TR");
+ setMoney("productTotalRevenue",groups.reduce((s,x)=>s+x.revenue,0));
+ setMoney("productTotalProfit",groups.reduce((s,x)=>s+x.profit,0));
 }
 function renderDailyCiro(){
  const day=$("dailyCiroDay").value||dayKey();
@@ -430,31 +591,51 @@ function renderDailyCiro(){
 function renderProductDay(){
  const day=$("productDay").value||dayKey();
  $("productDayLabel").textContent=showDay(day)+" · Ürün satışları";
- const grouped=new Map();let total=0;
- for(const r of current().receipts.filter(r=>!r.deleted&&entryDay(r)===day)){
-  for(const x of r.items||[]){
-   const key="v5:"+String(x.productId||x.name),g=grouped.get(key)||{name:x.name,qty:0,revenue:0,profit:0};
-   const rev=round(Number(x.price)*Number(x.qty)),fee=r.payment==="card"?round(rev*.03):0;
-   g.qty+=Number(x.qty);g.revenue+=rev;g.profit+=round(unitProfit(x)*Number(x.qty))-fee;
-   grouped.set(key,g);total+=rev;
-  }
- }
- for(const x of old().sales.filter(x=>!x.voided&&entryDay(x)===day)){
-  const key="v4:"+String(x.category),g=grouped.get(key)||{name:"Eski V4: "+String(x.categoryName||catName(x.category)),qty:0,revenue:0,profit:0};
-  g.qty+=Number(x.qty||1);g.revenue+=Number(x.amount||0);g.profit+=Number(x.profit||0);
-  grouped.set(key,g);total+=Number(x.amount||0);
- }
- setMoney("productDayTotal",total);
- $("productDayRows").innerHTML=[...grouped.values()].sort((a,b)=>b.qty-a.qty).map(x=>`<div class="reportRow"><b>${esc(x.name)}</b><span class="right">${x.qty}</span><span class="right">${money(x.revenue)}</span><span class="right green">${money(x.profit)}</span></div>`).join("")||'<div class="empty">Bu gün ürün satışı bulunmuyor.</div>';
+ const groups=productGroups({start:day,end:day});
+ setMoney("productDayTotal",groups.reduce((s,x)=>s+x.revenue,0));
+ $("productDayRows").innerHTML=reportGroupMarkup(groups,"day");
 }
-function renderDebts(){$("debtsRows").innerHTML=db.debts.map(d=>{const hist=Array.isArray(d.payments)?d.payments:[];return `<div class="card" data-debt="${esc(d.id)}"><div class="row between"><b>${esc(d.name)}</b><button class="btn soft small" data-debt-act="delete">Sil</button></div><div class="kpi redtext">${money(d.remaining)}</div><label class="row" style="margin:10px 0"><input class="debtToggle" type="checkbox" ${d.discount15?"checked":""}><span class="sub">Yeni eklenen borçlara %15 indirim</span></label><div class="row"><input type="number" class="debtValue" inputmode="decimal" min="0" placeholder="Tutar ₺"><button class="btn good" data-debt-act="plus">＋</button><button class="btn danger" data-debt-act="minus">−</button></div><div class="actions"><button class="btn soft small" data-debt-act="history">Geçmiş</button><button class="btn soft small" data-debt-act="undo" ${hist.length?"":"disabled"}>Son İşlemi Geri Al</button></div><div class="debtHistory" hidden>${hist.slice().reverse().map(p=>`<div class="entry"><span class="sub">${esc(new Date(p.date).toLocaleString("tr-TR"))}</span><br><b>${Number(p.amount)<0?"Ödeme":"Borç artışı"}: ${money(Math.abs(Number(p.amount)))}</b>${p.discounted?' <span class="tiny">%15 indirimli</span>':''}</div>`).join("")||'<div class="empty">Geçmiş işlem yok.</div>'}</div></div>`}).join("")||'<div class="card empty">Henüz borç bulunmuyor.</div>'}
-function newDebt(){const name=$("debtName").value.trim(),a=num($("debtAmount").value),discount=$("debtDiscount").checked;if(!name||!valid(a))return alert("Ad ve geçerli tutar gir.");const amount=round(a*(discount?.85:1));if(save(()=>db.debts.push({id:id(),name,initial:amount,remaining:amount,discount15:discount,payments:[]}))){$("debtName").value="";$("debtAmount").value="";$("debtDiscount").checked=false;discountPreview()}}
-function discountPreview(){const n=num($("debtAmount").value);$("discountPreview").textContent=valid(n)?money(n*($("debtDiscount").checked?.85:1)):""}
-function debtAction(card,action){const d=db.debts.find(x=>String(x.id)===card.dataset.debt);if(!d)return;
+function renderDebts(){
+ $("debtsRows").innerHTML=db.debts.map(d=>{
+  const hist=Array.isArray(d.payments)?d.payments:[];
+  const opened=expandedDebts.has(String(d.id));
+  return `<div class="card" data-debt="${esc(d.id)}">
+   <button type="button" class="account-toggle" data-debt-act="expand" aria-expanded="${opened}"><span>${esc(d.name)}</span><span aria-hidden="true">${opened?'⌃':'⌄'}</span></button>
+   <div class="account-details" ${opened?'':'hidden'}>
+    <div class="row between"><div class="kpi redtext">${money(d.remaining)}</div><button class="btn soft small" data-debt-act="delete">Sil</button></div>
+    <div class="row" style="margin-top:10px"><input type="number" class="debtValue" inputmode="decimal" min="0" placeholder="Tutar ₺"><button class="btn good" data-debt-act="plus">＋</button><button class="btn danger" data-debt-act="minus">−</button></div>
+    <div class="actions"><button class="btn soft small" data-debt-act="history">Geçmiş</button><button class="btn soft small" data-debt-act="undo" ${hist.length?'':'disabled'}>Son İşlemi Geri Al</button></div>
+    <div class="debtHistory" hidden>${hist.slice().reverse().map(p=>`<div class="entry"><span class="sub">${esc(new Date(p.date).toLocaleString('tr-TR'))}</span><br><b>${Number(p.amount)<0?'Ödeme':'Borç artışı'}: ${money(Math.abs(Number(p.amount)))}</b></div>`).join('')||'<div class="empty">Geçmiş işlem yok.</div>'}</div>
+   </div>
+  </div>`;
+ }).join("")||'<div class="card empty">Henüz borç bulunmuyor.</div>';
+}
+function newDebt(){
+ const name=$("debtName").value.trim(),amount=num($("debtAmount").value);
+ if(!name||!valid(amount))return alert("Ad ve geçerli tutar gir.");
+ if(save(()=>db.debts.push({id:id(),name,initial:round(amount),remaining:round(amount),payments:[]}))){$("debtName").value="";$("debtAmount").value=""}
+}
+function debtAction(card,action){
+ if(!card)return;
+ const d=db.debts.find(x=>String(x.id)===card.dataset.debt);if(!d)return;
+ if(action==="expand"){
+  const key=String(d.id);
+  if(expandedDebts.has(key))expandedDebts.delete(key);else expandedDebts.add(key);
+  renderDebts();return;
+ }
  if(action==="history"){const el=card.querySelector(".debtHistory");el.hidden=!el.hidden;return}
  if(action==="delete"){if(confirm(`${d.name} kişisi ve bütün borç geçmişi tamamen silinsin mi?`))save(()=>db.debts=db.debts.filter(x=>String(x.id)!==String(d.id)));return}
- if(action==="undo"){const hist=d.payments||[],last=hist[hist.length-1];if(!last||!confirm("Son borç işlemi geri alınsın mı?"))return;const balance=round(Number(d.remaining)-Number(last.amount));if(balance<0)return alert("İşlem geri alınamıyor.");save(()=>{d.remaining=balance;hist.pop()});return}
- const a=num(card.querySelector(".debtValue").value);if(!valid(a))return alert("Geçerli tutar gir.");const sign=action==="plus"?1:-1,discount=sign===1&&!!d.discount15,amount=round(a*(discount?.85:1));if(sign<0&&amount>Number(d.remaining))return alert("Ödeme kalan borçtan büyük.");save(()=>{d.remaining=round(Number(d.remaining)+sign*amount);if(!Array.isArray(d.payments))d.payments=[];d.payments.push({id:id(),amount:sign*amount,enteredAmount:a,discounted:discount,date:new Date().toISOString()})})}
+ if(action==="undo"){
+  const hist=d.payments||[],last=hist[hist.length-1];if(!last||!confirm("Son borç işlemi geri alınsın mı?"))return;
+  const balance=round(Number(d.remaining)-Number(last.amount));if(balance<0)return alert("İşlem geri alınamıyor.");
+  save(()=>{d.remaining=balance;hist.pop()});return;
+ }
+ if(!["plus","minus"].includes(action))return;
+ const a=num(card.querySelector(".debtValue").value);if(!valid(a))return alert("Geçerli tutar gir.");
+ const sign=action==="plus"?1:-1,amount=round(a);
+ if(sign<0&&amount>Number(d.remaining))return alert("Ödeme kalan borçtan büyük.");
+ save(()=>{d.remaining=round(Number(d.remaining)+sign*amount);if(!Array.isArray(d.payments))d.payments=[];d.payments.push({id:id(),amount:sign*amount,enteredAmount:a,discounted:false,date:new Date().toISOString()})});
+}
 function addFixed(){const name=$("fixedName").value.trim(),amount=num($("fixedAmount").value);if(!name||!valid(amount))return alert("Gider adı ve tutarı gir.");if(save(()=>old().fixed.push({id:id(),name,amount:round(amount),startMonth:monthOf(dayKey()),endMonth:null}))){$("fixedName").value="";$("fixedAmount").value=""}}
 function editFixed(fixedId){const x=old().fixed.find(y=>String(y.id)===String(fixedId)),month=monthOf(dayKey());if(!x)return;const answer=prompt(x.name+" yeni aylık tutarı (₺)",String(x.amount));if(answer===null)return;const amount=num(answer);if(!valid(amount))return alert("Geçerli tutar gir.");if(!confirm("Yeni tutar bu aydan itibaren geçerli olsun mu?"))return;save(()=>{x.endMonth=monthAdd(month,-1);old().fixed.push({id:id(),name:x.name,amount:round(amount),startMonth:month,endMonth:null})})}
 function stopFixed(fixedId){const x=old().fixed.find(y=>String(y.id)===String(fixedId));if(!x||x.endMonth)return;if(confirm("Bu sabit gider gelecek aydan itibaren durdurulsun mu?"))save(()=>x.endMonth=monthOf(dayKey()))}
@@ -507,17 +688,26 @@ function renderSettings(){const selected=prodEditing?product(prodEditing):null;
  if(selected)$("pCategory").value=selected.category;
  if(selected&&$("pName").dataset.forId!==String(selected.id))fillProduct(selected);
  if(!selected&&!$("pName").dataset.forId)$("pCategory").value=chosenCat;
- $("allProducts").innerHTML=cats().map(c=>{const ps=products().filter(p=>p.category===c.id&&!p.deleted);if(!ps.length)return "";return `<h3>${esc(c.name)}</h3>`+ps.map(p=>`<div class="entry row"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${money(p.price)} · ${p.method==="cost"?"Maliyet "+money(p.value):p.method==="fixed"?"Sabit kâr "+money(p.value)+"/adet":"Kâr %"+p.value} ${p.active?"":"· Gizli / Silinmiş"}</div></div><button class="btn soft small" data-product-delete="${esc(p.id)}">Sil</button><button class="btn soft small" data-product-edit="${esc(p.id)}">Düzenle</button><button class="btn soft small" data-product-toggle="${esc(p.id)}">${p.active?"Gizle":"Göster"}</button></div>`).join("")}).join("")||'<div class="empty">Ürün bulunmuyor.</div>';
+ $("allProducts").innerHTML=cats().map(c=>{const ps=products().filter(p=>p.category===c.id&&!p.deleted);if(!ps.length)return "";return `<h3>${esc(c.name)}</h3>`+ps.map(p=>`<div class="entry row"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${money(p.price)}${p.barcode?" · Barkod "+esc(p.barcode):""} · ${p.method==="cost"?"Maliyet "+money(p.value):p.method==="fixed"?"Sabit kâr "+money(p.value)+"/adet":"Kâr %"+p.value} ${p.active?"":"· Gizli / Silinmiş"}</div></div><button class="btn soft small" data-product-delete="${esc(p.id)}">Sil</button><button class="btn soft small" data-product-edit="${esc(p.id)}">Düzenle</button><button class="btn soft small" data-product-toggle="${esc(p.id)}">${p.active?"Gizle":"Göster"}</button></div>`).join("")}).join("")||'<div class="empty">Ürün bulunmuyor.</div>';
  $("categoriesSettings").innerHTML=cats().map(c=>{
   const count=products().filter(p=>p.category===c.id&&!p.deleted).length;
   return `<div class="entry row"><div class="grow"><b>${esc(c.name)}</b><div class="sub">${count} kayıtlı ürün${c.deleted?" · Silindi / gizli":""}</div></div><button class="btn soft small" data-category-rename="${esc(c.id)}">Düzenle</button><button class="btn soft small" data-category-toggle="${esc(c.id)}">${c.deleted?"Geri Getir":"Sil"}</button></div>`;
  }).join("");
  updateProductPreview();renderArchive();renderFinanceLayout()}
-function fillProduct(p){prodEditing=p.id;$("pName").dataset.forId=String(p.id);$("pName").value=p.name;$("pCategory").value=p.category;$("pPrice").value=p.price;$("pMethod").value=p.method;$("pValue").value=p.value;updateProductPreview()}
-function clearProduct(){prodEditing=null;delete $("pName").dataset.forId;$("pName").value="";$("pPrice").value="";$("pMethod").value="cost";$("pValue").value="";updateProductPreview()}
+function fillProduct(p){prodEditing=p.id;$("pName").dataset.forId=String(p.id);$("pName").value=p.name;$("pCategory").value=p.category;$("pPrice").value=p.price;$("pMethod").value=p.method;$("pValue").value=p.value;$("pBarcode").value=p.barcode||"";updateProductPreview()}
+function clearProduct(){prodEditing=null;delete $("pName").dataset.forId;$("pName").value="";$("pPrice").value="";$("pMethod").value="cost";$("pValue").value="";$("pBarcode").value="";updateProductPreview()}
 function updateProductPreview(){const method=$("pMethod").value,price=num($("pPrice").value),value=num($("pValue").value);$("pValueLabel").textContent=method==="cost"?"Ürün maliyeti (₺)":method==="fixed"?"Sabit kâr (₺ / adet)":"Satıştan kâr yüzdesi (%)";$("pPreview").textContent=Number.isFinite(price)&&Number.isFinite(value)&&price>=0&&value>=0?"Normal satışta kâr: "+money(unitProfit({method,price,value})):"Fiyat ve kâr bilgisini gir."}
-function saveProduct(){const name=$("pName").value.trim(),category=$("pCategory").value,price=num($("pPrice").value),method=$("pMethod").value,value=num($("pValue").value);if(!name||!visibleCats().some(c=>c.id===category)||$("pPrice").value.trim()===""||$("pValue").value.trim()===""||!Number.isFinite(price)||price<0||!Number.isFinite(value)||value<0||(method==="percent"&&value>100))return alert("Ürün adı, satış fiyatı ve kâr hesaplama alanlarını kontrol et.");
- if(save(()=>{if(prodEditing){const p=product(prodEditing);if(p)Object.assign(p,{name,category,price:round(price),method,value:round(value)})}else products().push({id:id(),name,category,price:round(price),method,value:round(value),active:true})})){clearProduct();renderShop()}}
+function saveProduct(){
+ const name=$("pName").value.trim(),category=$("pCategory").value;
+ const price=num($("pPrice").value),method=$("pMethod").value,value=num($("pValue").value);
+ const barcode=normalizeBarcode($("pBarcode").value);
+ if(!name||!visibleCats().some(c=>c.id===category)||$("pPrice").value.trim()===""||$("pValue").value.trim()===""||!Number.isFinite(price)||price<0||!Number.isFinite(value)||value<0||(method==="percent"&&value>100))return alert("Ürün adı, fiyat ve kâr hesaplama alanlarını kontrol et.");
+ if(barcode&&products().some(p=>p.barcode===barcode&&String(p.id)!==String(prodEditing)&&!p.deleted))return alert("Bu barkod başka bir üründe kayıtlı.");
+ if(save(()=>{
+  if(prodEditing){const p=product(prodEditing);if(p)Object.assign(p,{name,category,price:round(price),method,value:round(value),barcode})}
+  else products().push({id:id(),name,category,price:round(price),method,value:round(value),barcode,active:true});
+ })){clearProduct();renderShop()}
+}
 function deleteProduct(prodId){const p=product(prodId);if(!p||p.deleted)return;if(!confirm(`${p.name} satış ekranından silinsin mi? Eski satışlar korunacak.`))return;save(()=>{p.active=false;p.deleted=true;});if(String(prodEditing)===String(prodId))clearProduct();if(String(chosenId)===String(prodId))chosenId=null;renderShop()}
 function toggleCategory(catId){
  const c=cats().find(x=>x.id===catId);if(!c)return;
@@ -616,6 +806,13 @@ function shiftReport(n){const type=$("reportPeriod").value;
 for(const b of document.querySelectorAll("nav button"))b.addEventListener("click",()=>switchTab(b.dataset.tab));
 $("categoriesQuick").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)chooseCategory(b.dataset.cat)});
 $("productsQuick").addEventListener("click",e=>{const b=e.target.closest("[data-product]");if(b)chooseProduct(b.dataset.product)});
+$("toggleBarcode").addEventListener("click",()=>toggleBarcodePanel(!barcodeVisible));
+$("barcodeLookup").addEventListener("click",()=>barcodeLookup());
+$("barcodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")barcodeLookup()});
+$("barcodeStart").addEventListener("click",startBarcodeScanner);
+$("barcodeStop").addEventListener("click",stopBarcodeScanner);
+$("barcodeCreate").addEventListener("click",quickSaveBarcode);
+$("barcodeNewMethod").addEventListener("change",()=>{$("barcodeNewValueLabel").textContent=$("barcodeNewMethod").value==="fixed"?"Sabit kâr ₺ / adet":$("barcodeNewMethod").value==="percent"?"Kâr oranı %":"Maliyet ₺"});
 $("cancelSelection").addEventListener("click",()=>{chosenId=null;renderShop()});
 $("qtyMinus").addEventListener("click",()=>selectedQty(-1));
 $("qtyPlus").addEventListener("click",()=>selectedQty(1));
@@ -649,10 +846,7 @@ $("receivableRows").addEventListener("click",e=>{const b=e.target.closest("[data
 $("financeSectionRows").addEventListener("click",e=>{const b=e.target.closest("[data-finance-section]");if(b)toggleFinanceSection(b.dataset.financeSection)});
 $("financeSectionReset").addEventListener("click",()=>{if(confirm("Muhasebedeki tüm bölümler tekrar gösterilsin mi?"))save(()=>{current().financeHiddenSections=[]})});
 $("debtAdd").addEventListener("click",newDebt);
-$("debtDiscount").addEventListener("change",discountPreview);
-$("debtAmount").addEventListener("input",discountPreview);
 $("debtsRows").addEventListener("click",e=>{const b=e.target.closest("[data-debt-act]");if(b)debtAction(b.closest("[data-debt]"),b.dataset.debtAct)});
-$("debtsRows").addEventListener("change",e=>{if(e.target.classList.contains("debtToggle")){const d=db.debts.find(x=>String(x.id)===e.target.closest("[data-debt]").dataset.debt);if(d)save(()=>d.discount15=e.target.checked)}});
 $("txPrev").addEventListener("click",()=>{$("txDay").value=dayAdd($("txDay").value,-1);editing=null;renderTransactions()});
 $("txNext").addEventListener("click",()=>{$("txDay").value=dayAdd($("txDay").value,1);editing=null;renderTransactions()});
 $("txDay").addEventListener("change",()=>{editing=null;renderTransactions()});
@@ -692,17 +886,19 @@ $("financeLayoutReset").addEventListener("click",()=>{
 $("productsAll").addEventListener("click",()=>{productTotalsMode="all";renderProductTotals()});
 $("productsMonthly").addEventListener("click",()=>{productTotalsMode="month";renderProductTotals()});
 $("productsMonth").addEventListener("change",renderProductTotals);
-$("productsMonthPrev").addEventListener("click",()=>{$("productsMonth").value=monthAdd($("productsMonth").value,-1);renderProductTotals()});
+$("productsMonthPrev").addEventListener("click",()=>{if($("productsMonth").value>"2026-12")$("productsMonth").value=monthAdd($("productsMonth").value,-1);renderProductTotals()});
 $("productsMonthNext").addEventListener("click",()=>{$("productsMonth").value=monthAdd($("productsMonth").value,1);renderProductTotals()});
 $("productDayPrev").addEventListener("click",()=>{$("productDay").value=dayAdd($("productDay").value,-1);renderProductDay()});
 $("productDayNext").addEventListener("click",()=>{$("productDay").value=dayAdd($("productDay").value,1);renderProductDay()});
 $("productDay").addEventListener("change",renderProductDay);
+$("productReport").addEventListener("click",reportCategoryAction);
+$("productDayRows").addEventListener("click",reportCategoryAction);
 $("downloadBackup").addEventListener("click",downloadBackup);
 $("restoreFile").addEventListener("change",restoreBackup);
 // INIT
 const TODAY=dayKey();
 $("reportAnchor").value=TODAY;$("rangeStart").value=monthOf(TODAY)+"-01";$("rangeEnd").value=TODAY;
-$("productsMonth").value=monthOf(TODAY);$("expenseDay").value=TODAY;$("txDay").value=TODAY;$("productDay").value=TODAY;$("dailyCiroDay").value=TODAY;
+$("productsMonth").value=monthOf(TODAY)<"2026-12"?"2026-12":monthOf(TODAY);$("expenseDay").value=TODAY;$("txDay").value=TODAY;$("productDay").value=TODAY;$("dailyCiroDay").value=TODAY;
 refresh();
 </script>
 </body>
