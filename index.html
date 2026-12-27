@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.14</title>
+<title>VIZIR Muhasebe V5.15</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -48,7 +48,19 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 .open-account-hint{margin:8px 0 0;font-size:12px;color:var(--sub)}
 @media(max-width:380px){nav button{font-size:10px}.kpi{font-size:18px}.reportRow{font-size:11px;grid-template-columns:minmax(72px,1fr) 32px minmax(66px,.85fr) minmax(66px,.85fr)}.line-edit{grid-template-columns:minmax(75px,1fr) 55px 80px 31px;gap:3px}.line-edit input{font-size:14px} .card{padding:10px}}
 
-/* V5.14 – compact expandable sections and quick barcode sales */
+/* V5.15 – monthly product report quick controls */
+.product-report-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.product-report-toolbar h2{margin:0}
+.product-categories-manage{border:1px solid var(--line);background:#f8fafc;border-radius:9px;margin:10px 0}
+.product-categories-manage>summary{padding:10px 11px;font-weight:750;cursor:pointer;font-size:12px}
+.product-categories-manage .manage-content{padding:0 11px 11px}
+.product-visibility-row{display:grid;grid-template-columns:minmax(90px,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.product-visibility-row:last-child{border-bottom:0}
+.product-visibility-row .is-hidden{font-size:10px;color:var(--sub);margin-top:3px}
+.product-report-note{font-size:11px;color:var(--sub);margin:8px 0}
+.product-report-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#productTotalsBody[hidden]{display:none!important}
+/* V5.15 – compact expandable sections and quick barcode sales */
 .account-toggle,.report-category-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border:0;background:transparent;color:var(--ink);padding:10px 0;gap:8px;font-weight:750;min-height:43px}
 .account-details[hidden],.report-category-items[hidden]{display:none}
 .report-category{border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:8px 0;background:#fff}
@@ -65,7 +77,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.14</span></div></header>
+<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.15</span></div></header>
 <nav>
 <button class="active" data-tab="quick">Hızlı Satış</button>
 <button data-tab="finance">Muhasebe</button>
@@ -140,12 +152,18 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 
 <div id="financePaymentSection"><div class="card"><h2>Ödeme Türüne Göre Ciro</h2><div class="grid3"><div><div class="sub">💵 Nakit</div><b id="rCash">0 ₺</b></div><div><div class="sub">💳 Kart</div><b id="rCard">0 ₺</b></div><div><div class="sub">Diğer</div><b id="rUnknown">0 ₺</b></div></div></div></div>
 
-<div id="financeProductsSection"><div class="card"><h2>Ürün Bazında Satış Raporu</h2>
+<div id="financeProductsSection"><div class="card">
+<div class="product-report-toolbar"><h2>Ürün Bazında Satış Raporu</h2><button class="btn soft small" id="toggleProductTotals" aria-expanded="true" aria-controls="productTotalsBody">Gizle</button></div>
+<div id="productTotalsBody">
 <div class="product-period-switch" aria-label="Ürün raporunun dönemi"><button id="productsAll" class="active" aria-pressed="true">Tüm Zamanlar</button><button id="productsMonthly" aria-pressed="false">Aylık Toplam</button></div>
 <div id="productsMonthPanel" hidden><label for="productsMonth">Rapor ayı</label><div class="dateNav" style="margin-bottom:10px"><button id="productsMonthPrev" aria-label="Önceki ay">‹</button><input id="productsMonth" type="month" min="2026-12" aria-label="Ürün satış raporu ayı"><button id="productsMonthNext" aria-label="Sonraki ay">›</button></div></div>
-<p class="sub" id="productsPeriodTitle">Tüm zamanların ürün toplamları</p>
+<p class="sub" id="productsPeriodTitle">Aralık 2026'dan itibaren ürün toplamları</p>
+<div class="product-report-actions"><button id="toggleAllProductGroups" class="btn soft small">Tüm Kategorileri Aç</button></div>
+<details class="product-categories-manage" id="productCategoryManager"><summary>⚙ Kategori Kutucuklarını Düzenle</summary><div class="manage-content"><p class="product-report-note">Gizlediğin kategori rapordan kalkar; satış verileri ve toplam hesapları değişmez.</p><div id="productCategoryVisibility"></div><button class="btn soft small" id="showAllProductCategories" style="width:100%;margin-top:9px">Tüm Kategorileri Göster</button></div></details>
 <div class="reportRow headrow"><span>Ürün</span><span class="right">Adet</span><span class="right">Ciro</span><span class="right">Kâr</span></div><div id="productReport"></div>
 <div class="product-total"><div class="reportRow" style="border:0"><b>TOPLAM</b><b class="right" id="productTotalQty">0</b><b class="right" id="productTotalRevenue">0 ₺</b><b class="right green" id="productTotalProfit">0 ₺</b></div></div>
+<p class="product-report-note">Başlangıç: 1 Aralık 2026 · Önceki aylar bu rapora dahil edilmez.</p>
+</div>
 <div class="line"></div>
 <h3>Gün Gün Hangi Ürün Satıldı?</h3>
 <div class="dateNav" style="margin:10px 0"><button id="productDayPrev" aria-label="Önceki gün">‹</button><input type="date" id="productDay" aria-label="Ürün raporu tarihi"><button id="productDayNext" aria-label="Sonraki gün">›</button></div>
@@ -507,7 +525,44 @@ function renderFinance(){const range=period(),s=rangeStats(range);$("customRange
  $("extraSummary").textContent="Seçilen gider günü: "+showDay($("expenseDay").value)+" · "+money(sum(extras({start:$("expenseDay").value,end:$("expenseDay").value}),"amount"));
  setMoney("totalDebt",sum(db.debts,"remaining"));renderDebts();renderReceivables();renderFinanceSections()}
 
+const PRODUCT_REPORT_BEGIN="2026-12-01";
 let productTotalsMode="all";
+function productReportSettings(){
+ const v=current();
+ if(!v.productReportSettings||typeof v.productReportSettings!=="object"||Array.isArray(v.productReportSettings))v.productReportSettings={collapsed:false,hiddenCategories:[]};
+ if(!Array.isArray(v.productReportSettings.hiddenCategories))v.productReportSettings.hiddenCategories=[];
+ return v.productReportSettings;
+}
+function productReportRange(){
+ const month=$('productsMonth').value||'2026-12';
+ return productTotalsMode==='month'
+  ?{start:month+'-01',end:month+'-'+String(monthDays(month)).padStart(2,'0')}
+  :{start:PRODUCT_REPORT_BEGIN,end:'9999-12-31'};
+}
+function toggleProductReportPanel(){save(()=>{const settings=productReportSettings();settings.collapsed=!settings.collapsed})}
+function toggleReportCategoryVisibility(catId){
+ save(()=>{const settings=productReportSettings(),index=settings.hiddenCategories.indexOf(catId);
+ if(index===-1)settings.hiddenCategories.push(catId);else settings.hiddenCategories.splice(index,1)})
+}
+function renderReportVisibility(groups){
+ const settings=productReportSettings();
+ $('productTotalsBody').hidden=!!settings.collapsed;
+ $('toggleProductTotals').textContent=settings.collapsed?'Göster':'Gizle';
+ $('toggleProductTotals').setAttribute('aria-expanded',String(!settings.collapsed));
+ const visible=groups.filter(g=>!settings.hiddenCategories.includes(g.id));
+ $('productCategoryVisibility').innerHTML=groups.map(g=>{
+ const hidden=settings.hiddenCategories.includes(g.id);
+ return `<div class="product-visibility-row"><div><b>${esc(g.name)}</b>${hidden?'<div class="is-hidden">Gizli</div>':''}</div><button class="btn soft small" data-product-category-visible="${esc(g.id)}">${hidden?'Göster':'Gizle'}</button></div>`;
+ }).join('')||'<div class="empty">Henüz ürün satışı yok.</div>';
+ const areAllOpen=visible.length>0&&visible.every(g=>expandedReportGroups.totals.has(g.id));
+ $('toggleAllProductGroups').textContent=areAllOpen?'Tüm Kategorileri Kapat':'Tüm Kategorileri Aç';
+}
+function toggleAllProductGroups(){
+ const visible=productGroups(productReportRange()).filter(g=>!productReportSettings().hiddenCategories.includes(g.id));
+ const allOpen=visible.length>0&&visible.every(g=>expandedReportGroups.totals.has(g.id));
+ for(const g of visible){if(allOpen)expandedReportGroups.totals.delete(g.id);else expandedReportGroups.totals.add(g.id)}
+ renderProductTotals();
+}
 const expandedReportGroups={totals:new Set(),day:new Set()};
 const expandedProductLists={totals:new Set(),day:new Set()};
 function productGroups(range){
@@ -564,9 +619,7 @@ function renderProductTotals(){
  const input=$("productsMonth");
  if(!input.value||input.value<"2026-12")input.value="2026-12";
  const month=input.value;
- const range=productTotalsMode==="month"
-  ?{start:month+"-01",end:month+"-"+String(monthDays(month)).padStart(2,"0")}
-  :{start:"1900-01-01",end:"9999-12-31"};
+ const range=productReportRange();
  $("productsAll").classList.toggle("active",productTotalsMode==="all");
  $("productsMonthly").classList.toggle("active",productTotalsMode==="month");
  $("productsAll").setAttribute("aria-pressed",String(productTotalsMode==="all"));
@@ -575,9 +628,11 @@ function renderProductTotals(){
  $("productsMonthPrev").disabled=month<="2026-12";
  $("productsPeriodTitle").textContent=productTotalsMode==="month"?
   new Date(month+"-01T12:00:00").toLocaleDateString("tr-TR",{month:"long",year:"numeric"})+" · Kategorilere göre ürün toplamları":
-  "Tüm zamanlar · Kategorilere göre ürün toplamları";
+  "1 Aralık 2026'dan itibaren · Kategorilere göre ürün toplamları";
  const groups=productGroups(range);
- $("productReport").innerHTML=reportGroupMarkup(groups,"totals");
+ renderReportVisibility(groups);
+ const visibleGroups=groups.filter(g=>!productReportSettings().hiddenCategories.includes(g.id));
+ $("productReport").innerHTML=reportGroupMarkup(visibleGroups,"totals");
  $("productTotalQty").textContent=groups.reduce((s,x)=>s+x.qty,0).toLocaleString("tr-TR");
  setMoney("productTotalRevenue",groups.reduce((s,x)=>s+x.revenue,0));
  setMoney("productTotalProfit",groups.reduce((s,x)=>s+x.profit,0));
@@ -883,6 +938,10 @@ $("financeLayoutReset").addEventListener("click",()=>{
  if(!confirm("Bütün muhasebe kutucukları gösterilsin ve ilk sıralamaya dönülsün mü?"))return;
  save(()=>{current().financeLayout={order:FINANCE_CARDS.map(x=>x.id),hidden:[]}})
 });
+$("toggleProductTotals").addEventListener("click",toggleProductReportPanel);
+$("toggleAllProductGroups").addEventListener("click",toggleAllProductGroups);
+$("productCategoryVisibility").addEventListener("click",e=>{const b=e.target.closest("[data-product-category-visible]");if(b)toggleReportCategoryVisibility(b.dataset.productCategoryVisible)});
+$("showAllProductCategories").addEventListener("click",()=>save(()=>{productReportSettings().hiddenCategories=[]}));
 $("productsAll").addEventListener("click",()=>{productTotalsMode="all";renderProductTotals()});
 $("productsMonthly").addEventListener("click",()=>{productTotalsMode="month";renderProductTotals()});
 $("productsMonth").addEventListener("change",renderProductTotals);
