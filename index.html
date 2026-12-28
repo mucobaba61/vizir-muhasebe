@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.17</title>
+<title>VIZIR Muhasebe V5.18</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -69,7 +69,11 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 .more-button{display:block;width:100%;margin:9px 0 4px;background:#e7eff8;border:0;color:#1c4264;border-radius:9px;min-height:38px;font-weight:750}
 .account-details{border-top:1px solid var(--line);padding-top:11px}
 .barcode-panel{border:1px solid #bddece;background:#edf8f1;border-radius:11px;padding:11px;margin-top:10px}
-.barcode-view{min-height:90px;overflow:hidden;border-radius:10px;background:#fff;margin:9px 0}
+.barcode-view{min-height:240px;overflow:hidden;border-radius:10px;background:#101c2e;margin:9px 0}
+.barcode-view video{max-height:320px;object-fit:cover}
+.barcode-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.barcode-tools .btn{flex:1;min-width:85px}
+.barcode-photo{font-size:11px;color:var(--sub);margin:5px 0}
 .barcode-hint{font-size:11px;color:var(--sub);margin:7px 0}
 .barcode-found{color:var(--green);font-weight:750;font-size:12px;margin-top:8px}
 .barcode-create{display:grid;gap:9px;margin-top:10px}
@@ -92,7 +96,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 .v516-frame.v516-nested{margin-top:8px}
 .v516-frame.v516-nested>.v516-body>h3:first-child{margin-top:0}
 
-/* V5.17 – clean section controls without text or top toolbars */
+/* V5.18 – clean section controls without text or top toolbars */
 .v516-toolbar{display:none!important}
 .v516-head{min-height:29px;margin-bottom:2px}
 .v516-head .v516-chevron{width:35px;min-width:35px;height:29px;min-height:29px;padding:0;font-size:20px;line-height:1;text-align:center;border:1px solid #dae4ef;background:#eef3f9;color:#1d4666}
@@ -101,7 +105,7 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.17</span></div></header>
+<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.18</span></div></header>
 <nav>
 <button class="active" data-tab="quick">Hızlı Satış</button>
 <button data-tab="finance">Muhasebe</button>
@@ -119,7 +123,9 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 <div id="barcodePanel" class="barcode-panel" hidden><p class="barcode-hint">Yalnızca satış için barkod tanımlar; stok programındaki adetleri değiştirmez.</p>
  <div class="row"><input id="barcodeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Barkodu okut veya numara gir" aria-label="Barkod numarası"><button id="barcodeLookup" class="btn good">Bul</button></div>
  <div class="actions"><button id="barcodeStart" class="btn good small">📷 Kamerayla Oku</button><button id="barcodeStop" class="btn soft small" hidden>Kamerayı Kapat</button></div>
- <div id="barcodeCamera" class="barcode-view" hidden></div><p class="barcode-hint" id="barcodeMessage">Kamera için izin ver. Kamera çalışmazsa barkodu elle yazabilirsin.</p>
+ <div class="barcode-tools"><button id="barcodeTorch" class="btn soft small" hidden>🔦 Flaş Aç</button><button id="barcodeZoom" class="btn soft small" hidden>🔍 Yakınlaştır</button><button id="barcodeTakePhoto" class="btn soft small">📸 Fotoğrafla Oku</button></div>
+ <input id="barcodePhotoInput" type="file" accept="image/*" capture="environment" hidden>
+ <div id="barcodeCamera" class="barcode-view" hidden></div><p class="barcode-hint" id="barcodeMessage">Barkodu 15–30 cm uzaktan, etrafındaki boşluklarla birlikte kadraja al. Yakınlaşınca bulanıklaşırsa telefonu biraz uzaklaştır.</p>
  <div id="barcodeNotFound" class="barcode-create" hidden>
   <b>Yeni ürün – hızlı kayıt</b><div class="sub">Barkod bulunamadı. Ürünü kaydet, ardından satışa devam et.</div>
   <input id="barcodeNewName" placeholder="Ürün adı" maxlength="90">
@@ -442,6 +448,8 @@ function completeSale(){if(activeAccount())return addCartToAccount();if(!cart.le
 // Kamera taraması için html5-qrcode yalnızca tarama açıldığında HTTPS üzerinden yüklenir.
 // İnternet/kamera yoksa manuel barkod girişleri çalışmaya devam eder.
 let barcodeScanner=null,barcodeLoading=null,barcodeBusy=false,barcodeVisible=false;
+let barcodeTorchFeature=null,barcodeZoomFeature=null,barcodeTorchOn=false,barcodeZoomed=false;
+let barcodeZoomInitial=1,barcodeZoomTarget=1;
 function normalizeBarcode(value){return String(value??"").trim().replace(/\s+/g,"")}
 function barcodeMsg(msg){$("barcodeMessage").textContent=msg}
 function toggleBarcodePanel(show){barcodeVisible=show;$("barcodePanel").hidden=!show;$("toggleBarcode").textContent=show?"▴":"▾";$("toggleBarcode").setAttribute("aria-label",show?"Barkod tarayıcıyı kapat":"Barkod tarayıcıyı aç");$("toggleBarcode").title=show?"Barkod tarayıcıyı kapat":"Barkod tarayıcıyı aç";if(!show)stopBarcodeScanner()}
@@ -457,26 +465,74 @@ async function ensureBarcodeLibrary(){
  }).catch(e=>{barcodeLoading=null;throw e});
  return barcodeLoading;
 }
+function hideBarcodeCameraControls(){
+ barcodeTorchFeature=null;barcodeZoomFeature=null;barcodeTorchOn=false;barcodeZoomed=false;
+ $("barcodeTorch").hidden=true;$("barcodeZoom").hidden=true;
+ $("barcodeTorch").textContent="🔦 Flaş Aç";$("barcodeZoom").textContent="🔍 Yakınlaştır";
+}
 async function stopBarcodeScanner(){
  barcodeBusy=false;
  const scanner=barcodeScanner;
  barcodeScanner=null;
+ hideBarcodeCameraControls();
  if(scanner){try{await scanner.stop()}catch(e){}try{scanner.clear()}catch(e){}}
  $("barcodeCamera").hidden=true;$("barcodeStop").hidden=true;
  $("barcodeStart").disabled=false;
+}
+function enableBarcodeCameraControls(scanner){
+ if(barcodeScanner!==scanner)return;
+ try{
+  const cap=scanner.getRunningTrackCameraCapabilities();
+  const torch=cap.torchFeature();
+  if(torch&&torch.isSupported()){
+   barcodeTorchFeature=torch;$("barcodeTorch").hidden=false;
+  }
+  const zoom=cap.zoomFeature();
+  if(zoom&&zoom.isSupported()&&zoom.max()>zoom.min()){
+   barcodeZoomFeature=zoom;
+   barcodeZoomInitial=Number(zoom.value())||zoom.min();
+   const rawTarget=Math.min(zoom.max(),Math.max(zoom.min(),barcodeZoomInitial*1.5));
+   const step=Number(zoom.step())||0.1;
+   const steps=Math.max(0,Math.round((rawTarget-zoom.min())/step));
+   barcodeZoomTarget=Math.min(zoom.max(),zoom.min()+steps*step);
+   if(barcodeZoomTarget>barcodeZoomInitial+0.05)$("barcodeZoom").hidden=false;
+  }
+ }catch(e){} // Safari bazen zoom/flaş yeteneğini bildirmiyor; tarama yine çalışır.
+}
+async function toggleBarcodeTorch(){
+ if(!barcodeTorchFeature||!barcodeScanner)return;
+ try{
+  await barcodeTorchFeature.apply(!barcodeTorchOn);
+  barcodeTorchOn=!barcodeTorchOn;
+  $("barcodeTorch").textContent=barcodeTorchOn?"🔦 Flaş Kapat":"🔦 Flaş Aç";
+ }catch(e){barcodeMsg("Bu kamerada flaş kullanılamıyor. Barkodu daha aydınlık yerde okutabilirsin.")}
+}
+async function toggleBarcodeZoom(){
+ if(!barcodeZoomFeature||!barcodeScanner)return;
+ try{
+  await barcodeZoomFeature.apply(barcodeZoomed?barcodeZoomInitial:barcodeZoomTarget);
+  barcodeZoomed=!barcodeZoomed;
+  $("barcodeZoom").textContent=barcodeZoomed?"🔍 Normal Görünüm":"🔍 Yakınlaştır";
+ }catch(e){barcodeMsg("Bu kamerada yakınlaştırma açılamadı. Fotoğrafla Oku seçeneğini deneyebilirsin.")}
 }
 async function startBarcodeScanner(){
  if(barcodeScanner||barcodeBusy)return;
  barcodeBusy=true;
  $("barcodeStart").disabled=true;
- barcodeMsg("Kamera başlatılıyor…");
+ barcodeMsg("Arka kamera başlatılıyor…");
  try{
   await ensureBarcodeLibrary();
-  if(!barcodeVisible){barcodeBusy=false;return}
+  if(!barcodeVisible){barcodeBusy=false;$("barcodeStart").disabled=false;return}
   $("barcodeCamera").hidden=false;
-  const scanner=new Html5Qrcode("barcodeCamera",{verbose:false,useBarCodeDetectorIfSupported:false});
+  // Market ürünlerindeki EAN/UPC ve Code 128 başta olmak üzere yaygın barkodları tara.
+  const F=Html5QrcodeSupportedFormats;
+  const formats=[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE];
+  const scanner=new Html5Qrcode("barcodeCamera",{verbose:false,formatsToSupport:formats,useBarCodeDetectorIfSupported:true});
   barcodeScanner=scanner;
-  const config={fps:10,qrbox:{width:230,height:120},disableFlip:true};
+  const config={fps:12,disableFlip:true,qrbox:(width,height)=>({
+   width:Math.max(60,Math.min(width-8,Math.floor(width*.94))),
+   height:Math.max(45,Math.min(height-8,Math.floor(height*.58)))
+  })};
   await scanner.start({facingMode:"environment"},config,decoded=>{
    if(!barcodeBusy)return;
    barcodeBusy=false;
@@ -484,12 +540,37 @@ async function startBarcodeScanner(){
    $("barcodeInput").value=found;
    stopBarcodeScanner().then(()=>barcodeLookup(found));
   },()=>{});
+  if(barcodeScanner!==scanner)return;
   $("barcodeStop").hidden=false;
-  barcodeMsg("Barkodu kameranın önüne tut.");
+  barcodeMsg("Barkodu geniş çerçevenin ortasında tut. Netleşmezse biraz uzaklaştır veya Fotoğrafla Oku'yu kullan.");
+  enableBarcodeCameraControls(scanner);
  }catch(e){
   await stopBarcodeScanner();
-  barcodeMsg("Kamera açılamadı. Barkodu elle girerek de satış yapabilirsin.");
+  barcodeMsg("Kamera açılamadı. Fotoğrafla Oku veya elle barkod girişi yapabilirsin.");
  }
+}
+async function readBarcodePhoto(event){
+ const file=event.target.files?.[0];
+ if(!file)return;
+ try{
+  barcodeMsg("Fotoğraftaki barkod okunuyor…");
+  await stopBarcodeScanner();
+  await ensureBarcodeLibrary();
+  $("barcodeCamera").hidden=false;
+  const F=Html5QrcodeSupportedFormats;
+  const reader=new Html5Qrcode("barcodeCamera",{verbose:false,formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE]});
+  barcodeScanner=reader;
+  let result;
+  try{result=await reader.scanFile(file,false)}finally{
+   if(barcodeScanner===reader)barcodeScanner=null;
+   try{reader.clear()}catch(e){}
+   $("barcodeCamera").hidden=true;
+  }
+  barcodeLookup(normalizeBarcode(result));
+ }catch(e){
+  barcodeMsg("Fotoğrafta barkod okunamadı. Daha net ve iyi ışıkta çek veya numarayı elle gir.");
+  $("barcodeCamera").hidden=true;
+ }finally{event.target.value=""}
 }
 function barcodeLookup(code){
  const barcode=normalizeBarcode(code||$("barcodeInput").value);
@@ -892,6 +973,10 @@ $("barcodeLookup").addEventListener("click",()=>barcodeLookup());
 $("barcodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")barcodeLookup()});
 $("barcodeStart").addEventListener("click",startBarcodeScanner);
 $("barcodeStop").addEventListener("click",stopBarcodeScanner);
+$("barcodeTorch").addEventListener("click",toggleBarcodeTorch);
+$("barcodeZoom").addEventListener("click",toggleBarcodeZoom);
+$("barcodeTakePhoto").addEventListener("click",()=>$("barcodePhotoInput").click());
+$("barcodePhotoInput").addEventListener("change",readBarcodePhoto);
 $("barcodeCreate").addEventListener("click",quickSaveBarcode);
 $("barcodeNewMethod").addEventListener("change",()=>{$("barcodeNewValueLabel").textContent=$("barcodeNewMethod").value==="fixed"?"Sabit kâr ₺ / adet":$("barcodeNewMethod").value==="percent"?"Kâr oranı %":"Maliyet ₺"});
 $("cancelSelection").addEventListener("click",()=>{chosenId=null;renderShop()});
