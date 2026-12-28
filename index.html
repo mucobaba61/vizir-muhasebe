@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Muhasebe V5.18</title>
+<title>VIZIR Kasa · Minimal V6</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -102,23 +102,91 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
 .v516-head .v516-chevron{width:35px;min-width:35px;height:29px;min-height:29px;padding:0;font-size:20px;line-height:1;text-align:center;border:1px solid #dae4ef;background:#eef3f9;color:#1d4666}
 .v516-frame.v516-hidden>.v516-head{min-height:32px}
 #toggleProductTotals,#toggleBarcode,.finance-section-control [data-finance-section],.product-visibility-row [data-product-category-visible]{min-width:35px;width:35px;min-height:30px;padding:2px 0;font-size:19px;line-height:1;text-align:center}
+
+/* V6 – minimal single-hand layout; retains all accounting and sale features. */
+:root{--navy:#1d3145;--ink:#18283b;--sub:#8090a1;--bg:#f7f8fa;--line:#e9edf2;--green:#12805c;--red:#c54854}
+body{font-size:14px;background:var(--bg);-webkit-font-smoothing:antialiased}
+header{background:#1a2d41;padding:max(10px,env(safe-area-inset-top)) 15px 10px}
+.head{max-width:760px}.head b{font-weight:800;letter-spacing:.65px;font-size:19px}.head em{font-style:normal;color:#6bd5ad}
+.head small{font-size:11px;color:#aebfcf}
+.header-controls{display:flex;gap:9px;align-items:center}
+.version{font-size:10px;opacity:.8;border-color:#66839c55;padding:4px 7px}
+.v6-scan-top{display:grid;place-items:center;border:1px solid #718ba085;background:#314b61;color:#f6fbff;border-radius:11px;width:43px;height:42px;padding:0;cursor:pointer}
+.v6-scan-top:active{transform:scale(.96)}
+nav{background:#fff;border-bottom:1px solid #edf0f3;box-shadow:0 2px 10px #172b3d08;gap:6px;padding:8px max(10px,calc((100vw - 760px)/2));}
+nav button{min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#f4f6f8;border-radius:10px;color:#526577;font-size:10.5px;padding:3px 1px}
+nav button.active{background:#e8f1ee;color:#126848;box-shadow:inset 0 0 0 1px #cae2d6}
+.v6-nav-icon{font-size:17px;line-height:17px;font-weight:650}
+main{padding:11px 12px max(36px,env(safe-area-inset-bottom))}
+.card{border-color:#e9edf2;border-radius:15px;padding:15px;margin-bottom:0;box-shadow:0 2px 7px #23364d04}
+.card h2{font-size:15px;letter-spacing:-.1px;margin-bottom:11px}
+.card h3{font-size:13px}.sub{font-size:11px;line-height:1.45}
+.grid2{gap:9px}.grid3{gap:8px}.stats .card{padding:14px}.kpi{font-size:22px;letter-spacing:-.6px}
+#quick>.v516-frame:first-child .grid2.stats .card:first-child{background:#e9f6ef!important}
+#quick>.v516-frame:first-child .kpi{font-size:23px}
+#quick>.v516-frame:first-child .stats .card{min-height:81px}
+#quick #categoriesQuick{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.category{min-height:52px;border-color:#ebeff3;border-radius:11px;background:#f4f6f8;font-size:12px;font-weight:690;transition:background .12s,border-color .12s}
+.category.active{background:#1d3145;color:#fff;border:1px solid #1d3145}
+#productsQuick{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.v6-product{position:relative;display:flex;min-height:90px;border:1px solid #e6ecf2;border-radius:12px;background:#fff;overflow:hidden}
+.v6-product-main{width:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;background:transparent;border:0;padding:13px 38px 13px 12px;text-align:left;color:var(--ink);cursor:pointer}
+.v6-product-main b{font-size:13px;line-height:1.35}.v6-product-main>span{font-size:14px;color:var(--green);font-weight:800;white-space:nowrap}
+.v6-plus{font-size:15px;padding-left:1px;font-weight:650}
+.v6-product-pencil{position:absolute;right:9px;top:9px;width:28px;height:29px;border:0;border-radius:8px;background:#eff2f6;color:#687c8c;font-size:17px;cursor:pointer}
+.v6-product:active{background:#f5faf7}
+.btn{border-radius:10px;min-height:43px;letter-spacing:-.08px}.btn.good{background:#12805c}.btn.soft{background:#f1f4f7;color:#40536b}
+input,select{border-color:#dde5ed;border-radius:10px;min-height:43px}
+.pay{border-color:#e6edf3;background:#f5f7f9;min-height:48px}.pay.active{background:#e7f5ed;border-color:#12805c;color:#096744}
+#openAccountCard{background:#fff}
+.open-account-button{background:#f6f8fa;border-color:#e4e9ee;min-height:61px}
+.v516-frame{position:relative;margin-bottom:10px}
+.v516-head{position:absolute;z-index:2;right:10px;top:6px;min-height:30px;margin:0}
+.v516-head .v516-chevron{width:30px;min-width:30px;height:29px;min-height:29px;border:0;background:#f2f5f8;color:#7b90a1;font-size:18px;border-radius:9px}
+.v516-frame>.v516-body>.card h2:first-child{padding-right:32px}
+.v516-frame.v516-hidden{background:#fff;border:1px solid #e9edf2;border-radius:13px;padding:6px 11px;min-height:49px}
+.v516-frame.v516-hidden>.v516-head{position:static;width:100%;justify-content:space-between}
+.v516-frame.v516-hidden>.v516-head .v516-title{display:block;font-size:13px}
+.v516-frame.v516-hidden>.v516-head .v516-chevron{margin-left:auto}
+.finance-section-control, .finance-layout-row{border-color:var(--line)}
+#finance .card, #transactions .card, #settings .card{padding:15px}
+#finance .stats .card{padding:11px}
+.entry{padding:11px 0}
+/* Scanner exists only as a small icon in top header; open a dedicated drawer. */
+#quick .v516-frame[data-v516-frame="quick-1"]{display:none!important}
+.v6-overlay[hidden]{display:none!important}
+.v6-overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
+.v6-backdrop{position:absolute;inset:0;border:0;background:#101e2ca8;cursor:pointer}
+.v6-sheet{position:relative;z-index:1;width:min(760px,100%);max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;background:#fff;padding:13px 14px max(17px,env(safe-area-inset-bottom));box-shadow:0 -14px 45px #0002}
+.v6-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;padding:3px 2px 11px;border-bottom:1px solid #e9edf2}
+.v6-sheet-head b{font-size:17px;font-weight:800}.v6-sheet-head small{display:block;font-size:11px;color:#8190a1;margin-top:4px}
+.v6-close{border:0;background:#eff3f7;color:#4b6075;border-radius:10px;width:37px;height:37px;font-size:16px}
+#v6BarcodeSlot .barcode-panel{margin:0!important;border:0!important;background:white!important;padding:0!important;box-shadow:none!important}
+#v6BarcodeSlot .barcode-panel[hidden]{display:none!important}
+body.v6-scanning{overflow:hidden}
+.v6-cart-edit{border:0;background:#eef2f7;border-radius:7px;color:#698091;font-size:17px;min-width:30px;height:31px}
+@media(max-width:385px){main{padding-inline:9px}.card{padding:12px}.v6-product-main{padding:10px 32px 10px 10px}.stats .kpi{font-size:20px}.category{min-height:51px}}
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR MUHASEBE</b><small>Mini satış · Ciro · Kâr · Borç</small></div><span class="version">V5.18</span></div></header>
+<header><div class="head"><div><b>VIZIR <em>KASA</em></b><small>Mini Satış & Muhasebe</small></div><div class="header-controls"><button id="v6BarcodeButton" type="button" aria-label="Barkod okut" title="Barkod okut" class="v6-scan-top"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16M7 10v4M10 10v4M14 10v4M17 10v4"/></svg></button><span class="version">V6</span></div></div></header>
 <nav>
-<button class="active" data-tab="quick">Hızlı Satış</button>
-<button data-tab="finance">Muhasebe</button>
-<button data-tab="transactions">İşlemler</button>
-<button data-tab="settings">Ayarlar</button>
+<button class="active" data-tab="quick"><span class="v6-nav-icon">▣</span><span>Satış</span></button>
+<button data-tab="finance"><span class="v6-nav-icon">▥</span><span>Muhasebe</span></button>
+<button data-tab="transactions"><span class="v6-nav-icon">≡</span><span>İşlemler</span></button>
+<button data-tab="settings"><span class="v6-nav-icon">⚙</span><span>Ayarlar</span></button>
 </nav>
+<div id="v6BarcodeSheet" class="v6-overlay" hidden role="dialog" aria-modal="true" aria-label="Barkod ile ürün bul">
+ <button class="v6-backdrop" id="v6BarcodeBackdrop" type="button" aria-label="Barkod ekranını kapat"></button>
+ <div class="v6-sheet"><div class="v6-sheet-head"><div><b>Barkodlu Satış</b><small>Ürünü tara veya numarasını gir</small></div><button id="v6BarcodeClose" type="button" class="v6-close" aria-label="Kapat">✕</button></div><div id="v6BarcodeSlot"></div></div>
+</div>
 <main>
 <section id="quick">
 <div class="grid2 stats">
  <div class="card" style="background:#e7f6ee"><div class="sub">BUGÜNKÜ CİRO</div><div class="kpi green" id="todaySales">0 ₺</div></div>
  <div class="card"><div class="sub">BUGÜNKÜ KÂR</div><div class="kpi" id="todayProfit">0 ₺</div></div>
 </div>
-<div class="card"><h2>1 · Kategori Seç</h2><div class="grid3" id="categoriesQuick"></div></div>
+<div class="card"><h2>Kategoriler</h2><div class="grid3" id="categoriesQuick"></div></div>
 <div class="card"><div class="row between"><h2 style="margin:0">▥ Barkodlu Hızlı Satış</h2><button class="btn soft small" id="toggleBarcode" aria-label="Barkod tarayıcıyı aç" title="Barkod tarayıcıyı aç">▾</button></div>
 <div id="barcodePanel" class="barcode-panel" hidden><p class="barcode-hint">Yalnızca satış için barkod tanımlar; stok programındaki adetleri değiştirmez.</p>
  <div class="row"><input id="barcodeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Barkodu okut veya numara gir" aria-label="Barkod numarası"><button id="barcodeLookup" class="btn good">Bul</button></div>
@@ -135,15 +203,15 @@ input,select{width:100%;min-width:0;border:1px solid #d4deea;border-radius:9px;b
   <button class="btn good" id="barcodeCreate">Kaydet ve Satışa Devam Et</button>
  </div>
 </div></div>
-<div class="card"><div class="row between"><h2 id="productTitle">2 · Ürün Seç</h2><span class="tiny">Tek dokunuşla seç</span></div><div class="grid3" id="productsQuick"></div><div id="selection" class="picked" hidden>
+<div class="card"><div class="row between"><h2 id="productTitle">Ürünler</h2><span class="tiny">Tek dokunuşla seç</span></div><div class="grid3" id="productsQuick"></div><div id="selection" class="picked" hidden>
 <div class="row between"><b id="selectedName"></b><button class="btn soft small" id="cancelSelection">Kapat</button></div>
 <div class="grid2" style="margin-top:10px"><div><label>Satış fiyatı (₺)</label><input id="sellPrice" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label>Adet</label><div class="stepper"><button id="qtyMinus">−</button><b id="sellQty">1</b><button id="qtyPlus">+</button></div></div></div>
 <div class="row between" style="margin:11px 0"><span class="sub">Bu ürünün hesaplanan kârı</span><b id="sellProfit">0 ₺</b></div>
 <button class="btn good" id="addCart" style="width:100%">Sepete Ekle</button>
 </div></div>
-<div class="card"><div class="row between"><h2>3 · Satış Sepeti</h2><span id="cartCount" class="tag">0 ürün</span></div><div id="cartRows" class="empty">Henüz ürün seçilmedi.</div>
+<div class="card"><div class="row between"><h2>Satış Sepeti</h2><span id="cartCount" class="tag">0 ürün</span></div><div id="cartRows" class="empty">Henüz ürün seçilmedi.</div>
 <div class="line"></div><div class="row between"><b>TOPLAM</b><div class="kpi" id="cartTotal">0 ₺</div></div><div class="row between" style="margin:6px 0 11px"><span class="sub">Kâr</span><b id="cartProfit">0 ₺</b></div>
-<label id="paymentLabel">4 · Ödeme Yöntemi</label><div class="grid2" style="margin:6px 0 12px"><button class="pay active" data-payment="cash">💵 Nakit</button><button class="pay" data-payment="card">💳 Kart</button></div>
+<label id="paymentLabel">Ödeme Yöntemi</label><div class="grid2" style="margin:6px 0 12px"><button class="pay active" data-payment="cash">💵 Nakit</button><button class="pay" data-payment="card">💳 Kart</button></div>
 <button class="btn good" id="completeSale" style="width:100%">✓ Satışı Tamamla</button>
 </div>
 <div class="card" id="openAccountCard">
@@ -343,7 +411,7 @@ function renderOpenAccounts(){
   setMoney("activeAccountTotal",openAccountTotal(a));
   $("settleOpenAccount").disabled=!a.items?.length;
  }
- $("paymentLabel").textContent=a?"Ödeme Yöntemi (Hesabı Kapatırken)":"4 · Ödeme Yöntemi";
+ $("paymentLabel").textContent=a?"Ödeme Yöntemi (Hesabı Kapatırken)":"Ödeme Yöntemi";
  $("completeSale").textContent=a?"＋ Siparişleri Hesaba Ekle":"✓ Satışı Tamamla";
 }
 const FINANCE_SECTIONS=[
@@ -608,13 +676,13 @@ function quickSaveBarcode(){
  }
 }
 function renderShop(){const today=rangeStats({start:dayKey(),end:dayKey()});setMoney("todaySales",today.revenue);setMoney("todayProfit",today.profit-today.fee);const c=visibleCats();if(!c.some(x=>x.id===chosenCat)){chosenCat=c[0]?.id||"";chosenId=null}$("categoriesQuick").innerHTML=c.map(x=>`<button class="category ${chosenCat===x.id?"active":""}" data-cat="${esc(x.id)}">${esc(x.name)}</button>`).join("");
- const list=products().filter(p=>p.active&&!p.deleted&&p.category===chosenCat);$("productTitle").textContent="2 · "+catName(chosenCat)+" Ürünleri";
- $("productsQuick").innerHTML=list.map(p=>`<button class="product" data-product="${esc(p.id)}"><b>${esc(p.name)}</b><span>${money(p.price)}</span></button>`).join("")||'<div class="empty" style="grid-column:1/-1">Bu kategoride ürün yok. Ayarlar’dan ekleyebilirsin.</div>';
+ const list=products().filter(p=>p.active&&!p.deleted&&p.category===chosenCat);$("productTitle").textContent=catName(chosenCat)+" Ürünleri";
+ $("productsQuick").innerHTML=list.map(p=>`<div class="v6-product" data-product="${esc(p.id)}"><button type="button" class="v6-product-main" data-v6-add="${esc(p.id)}"><b>${esc(p.name)}</b><span>${money(p.price)} <span class="v6-plus">＋</span></span></button><button class="v6-product-pencil" type="button" data-v6-customize="${esc(p.id)}" title="Özel fiyat veya adet" aria-label="${esc(p.name)} özel fiyat veya adet">✎</button></div>`).join("")||'<div class="empty" style="grid-column:1/-1">Bu kategoride ürün yok. Ayarlar’dan ekleyebilirsin.</div>';
  const p=product(chosenId);$("selection").hidden=!p;
  if(p){$("selectedName").textContent=p.name;$("sellPrice").value=p.price;$("sellQty").textContent=sellQty;updatePricePreview()}
  $("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0)+" ürün";
  $("cartRows").className=cart.length?"":"empty";
- $("cartRows").innerHTML=cart.map((x,i)=>`<div class="entry row"><div class="grow"><b>${esc(x.name)} × ${x.qty}</b><div class="sub">Birim ${money(x.price)} · Kâr ${money(unitProfit(x)*x.qty)}</div></div><b class="price">${money(x.price*x.qty)}</b><button class="btn soft small" data-cart-remove="${i}" aria-label="Sepetten çıkar">✕</button></div>`).join("")||"Henüz ürün seçilmedi.";
+ $("cartRows").innerHTML=cart.map((x,i)=>`<div class="entry row"><div class="grow"><b>${esc(x.name)} × ${x.qty}</b><div class="sub">Birim ${money(x.price)} · Kâr ${money(unitProfit(x)*x.qty)}</div></div><b class="price">${money(x.price*x.qty)}</b><button class="v6-cart-edit" data-v6-cart-edit="${i}" aria-label="${esc(x.name)} fiyatını düzenle" title="Özel fiyat">✎</button><button class="btn soft small" data-cart-remove="${i}" aria-label="Sepetten çıkar">✕</button></div>`).join("")||"Henüz ürün seçilmedi.";
  setMoney("cartTotal",cart.reduce((s,x)=>s+x.price*x.qty,0));setMoney("cartProfit",cart.reduce((s,x)=>s+unitProfit(x)*x.qty,0)-(payment==="card"?round(cart.reduce((s,x)=>s+x.price*x.qty,0)*.03):0));
  document.querySelectorAll(".pay").forEach(b=>b.classList.toggle("active",b.dataset.payment===payment));renderOpenAccounts()}
 function renderFinance(){const range=period(),s=rangeStats(range);$("customRange").hidden=$("reportPeriod").value!=="custom";
@@ -939,7 +1007,7 @@ function renderArchive(){
 }
 function downloadBackup(){
  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIZIR_Muhasebe_V5_17_Yedek_"+dayKey()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ a.href=url;a.download="VIZIR_Muhasebe_V6_Yedek_"+dayKey()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function restoreBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{
  try{const value=JSON.parse(reader.result);
@@ -967,7 +1035,15 @@ function shiftReport(n){const type=$("reportPeriod").value;
 // EVENTS
 for(const b of document.querySelectorAll("nav button"))b.addEventListener("click",()=>switchTab(b.dataset.tab));
 $("categoriesQuick").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)chooseCategory(b.dataset.cat)});
-$("productsQuick").addEventListener("click",e=>{const b=e.target.closest("[data-product]");if(b)chooseProduct(b.dataset.product)});
+$("productsQuick").addEventListener("click",e=>{
+ const edit=e.target.closest("[data-v6-customize]");
+ if(edit){chooseProduct(edit.dataset.v6Customize);return;}
+ const add=e.target.closest("[data-v6-add]");
+ if(add){const p=product(add.dataset.v6Add);if(!p||!p.active||p.deleted)return;
+  cart.push({productId:p.id,name:p.name,category:p.category,price:round(p.price),qty:1,method:p.method,value:p.value});
+  chosenId=null;renderShop();
+ }
+});
 $("toggleBarcode").addEventListener("click",()=>toggleBarcodePanel(!barcodeVisible));
 $("barcodeLookup").addEventListener("click",()=>barcodeLookup());
 $("barcodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")barcodeLookup()});
@@ -984,7 +1060,16 @@ $("qtyMinus").addEventListener("click",()=>selectedQty(-1));
 $("qtyPlus").addEventListener("click",()=>selectedQty(1));
 $("sellPrice").addEventListener("input",updatePricePreview);
 $("addCart").addEventListener("click",addToCart);
-$("cartRows").addEventListener("click",e=>{const b=e.target.closest("[data-cart-remove]");if(b){cart.splice(Number(b.dataset.cartRemove),1);renderShop()}});
+$("cartRows").addEventListener("click",e=>{
+ const ed=e.target.closest("[data-v6-cart-edit]");
+ if(ed){const i=Number(ed.dataset.v6CartEdit),item=cart[i];if(!item)return;
+  const v=prompt(item.name+" için yeni BİRİM satış fiyatı (₺):",String(item.price));
+  if(v===null)return;const n=num(v);
+  if(v.trim()===""||!Number.isFinite(n)||n<0){alert("Geçerli satış fiyatı gir.");return;}
+  item.price=round(n);renderShop();return;
+ }
+ const b=e.target.closest("[data-cart-remove]");if(b){cart.splice(Number(b.dataset.cartRemove),1);renderShop()}
+});
 for(const b of document.querySelectorAll(".pay"))b.addEventListener("click",()=>{payment=b.dataset.payment;renderShop()});
 $("completeSale").addEventListener("click",completeSale);
 $("createOpenAccount").addEventListener("click",createOpenAccount);
@@ -1148,6 +1233,48 @@ document.addEventListener('click',e=>{
 
 // INIT
 v516Install();
+
+// V6 minimalist top barcode button. Keep original barcode decoder and data logic intact.
+const v6Sheet=$("v6BarcodeSheet");
+let v6LastFocus=null;
+function v6OpenBarcode(){
+ switchTab("quick");
+ v6LastFocus=document.activeElement;
+ v6Sheet.hidden=false;
+ toggleBarcodePanel(true);
+ document.body.classList.add("v6-scanning");
+ $("barcodeInput").focus({preventScroll:true});
+}
+function v6CloseBarcode(){
+ if(v6Sheet.hidden)return;
+ toggleBarcodePanel(false);
+ v6Sheet.hidden=true;
+ document.body.classList.remove("v6-scanning");
+ if(v6LastFocus&&v6LastFocus.isConnected)v6LastFocus.focus({preventScroll:true});
+}
+// Original barcode section remains as a hidden placeholder so the old show/hide
+// preferences and original code's selectors still work; its scanner is moved above.
+$("v6BarcodeSlot").appendChild($("barcodePanel"));
+const oldBarcodeFrame=V516_PANELS.get("quick-1");
+if(oldBarcodeFrame)oldBarcodeFrame.frame.style.display="none";
+$("v6BarcodeButton").addEventListener("click",v6OpenBarcode);
+$("v6BarcodeClose").addEventListener("click",v6CloseBarcode);
+$("v6BarcodeBackdrop").addEventListener("click",v6CloseBarcode);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!v6Sheet.hidden)v6CloseBarcode()});
+// A successful scan / quick product creation selects the product; dismiss the drawer
+// so the user's existing price/customization control can be used immediately.
+const v6OriginalBarcodeLookup=barcodeLookup;
+barcodeLookup=function(code){
+ v6OriginalBarcodeLookup(code);
+ if(chosenId&& !$("barcodeNotFound").hidden)v6Sheet.hidden=false;
+ else if(chosenId&&$("barcodeNotFound").hidden)v6CloseBarcode();
+};
+const v6OriginalQuickSaveBarcode=quickSaveBarcode;
+quickSaveBarcode=function(){
+ v6OriginalQuickSaveBarcode();
+ if(chosenId && $("barcodeNotFound").hidden)v6CloseBarcode();
+};
+
 const TODAY=dayKey();
 $("reportAnchor").value=TODAY;$("rangeStart").value=monthOf(TODAY)+"-01";$("rangeEnd").value=TODAY;
 $("productsMonth").value=monthOf(TODAY)<"2026-12"?"2026-12":monthOf(TODAY);$("expenseDay").value=TODAY;$("txDay").value=TODAY;$("productDay").value=TODAY;$("dailyCiroDay").value=TODAY;
