@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VIZIR Muhasebe">
 <meta name="theme-color" content="#142743">
-<title>VIZIR Kasa · Minimal V6.1</title>
+<title>VIZIR Kasa · Minimal V6.2</title>
 <style>
 :root{--navy:#142743;--ink:#192b43;--sub:#667991;--bg:#f2f5f9;--line:#e1e8f0;--green:#07875e;--red:#c54050}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 header{background:linear-gradient(115deg,#13253f,#254b67);color:white;padding:max(11px,env(safe-area-inset-top)) 12px 10px}
 .head{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .head b{font-size:19px;letter-spacing:.3px}.head small{display:block;font-size:11px;color:#cadae9;margin-top:3px}.version{padding:5px 10px;border:1px solid #ffffff5c;border-radius:20px;font-size:11px}
-nav{background:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px max(8px,calc((100vw - 760px)/2));position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line)}
+nav{background:#fff;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:7px max(8px,calc((100vw - 760px)/2));position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line)}
 nav button{background:#edf1f6;border:0;border-radius:9px;min-height:45px;padding:5px 1px;font-size:11px;font-weight:750;color:#40516b;cursor:pointer}nav button.active{background:var(--navy);color:white}
 main{max-width:760px;margin:auto;padding:10px 10px max(36px,env(safe-area-inset-bottom))}[hidden]{display:none!important}
 .card{border:1px solid var(--line);background:white;border-radius:13px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px #1b355206}
@@ -175,14 +175,44 @@ body.v6-scanning{overflow:hidden}
 #v6PriceSlot .stepper button{min-height:42px;min-width:42px}
 #v6PriceSlot #addCart{min-height:48px;font-size:16px}
 body.v6-price-open{overflow:hidden}
+
+/* V6.2 - Barcode product catalog: separate page, shared sales product records. */
+nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+nav button{font-size:9.5px;min-width:0;letter-spacing:-.13px;overflow:hidden}
+.v62-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.v62-top h2{margin:0}
+.v62-catalog-actions{display:flex;gap:7px;align-items:center}
+.v62-scan{width:43px;height:42px;min-width:43px;background:#edf5f1;border:1px solid #c9e3d6;color:#0b7152;border-radius:11px;font-size:21px;cursor:pointer}
+.v62-intro{font-size:12px;color:#687b8a;line-height:1.5;margin:8px 0 12px}
+.v62-search{display:flex;gap:8px;margin:10px 0}
+.v62-search input{min-width:0;flex:1}
+.v62-catalog-list{display:grid;gap:8px}
+.v62-catalog-item{background:#fff;border:1px solid #e5ebf0;border-radius:12px;padding:11px}
+.v62-catalog-item-row{display:flex;align-items:flex-start;justify-content:space-between;gap:7px}
+.v62-catalog-item b{font-size:13px;overflow-wrap:anywhere}
+.v62-catalog-item small{display:block;color:#76889a;font-size:11px;line-height:1.55;overflow-wrap:anywhere;margin-top:4px}
+.v62-catalog-item strong{font-size:15px;color:var(--green);white-space:nowrap}
+.v62-buttons{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.v62-buttons button{flex:1;min-width:65px;min-height:35px}
+.v62-formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#catalog input,#catalog select{width:100%;min-width:0}
+#catalog .card{margin-bottom:10px}
+#catalog .v62-catalog-list .empty{padding:14px;font-size:12px}
+#catalogProfitDetails{background:#f6f8fa;border:1px solid #e6ecf1;border-radius:11px;padding:10px;margin-top:4px}
+#catalogProfitDetails summary{font-size:12px;font-weight:700;color:#3d586c;cursor:pointer}
+#catalogProfitDetails .stack{margin-top:10px}
+#catalogStatus{font-size:12px;color:var(--green);min-height:17px;line-height:1.4;margin:5px 0}
+#catalog .v62-badge{font-size:10px;color:#5c7285;background:#eff3f7;border-radius:6px;padding:3px 6px;display:inline-block}
+@media(max-width:370px){nav button{font-size:9px;padding-inline:0}nav .v6-nav-icon{font-size:16px}.v62-catalog-item strong{font-size:13px}}
 </style>
 </head>
 <body>
-<header><div class="head"><div><b>VIZIR <em>KASA</em></b><small>Mini Satış & Muhasebe</small></div><div class="header-controls"><button id="v6BarcodeButton" type="button" aria-label="Barkod okut" title="Barkod okut" class="v6-scan-top"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16M7 10v4M10 10v4M14 10v4M17 10v4"/></svg></button><span class="version">V6.1</span></div></div></header>
+<header><div class="head"><div><b>VIZIR <em>KASA</em></b><small>Mini Satış & Muhasebe</small></div><div class="header-controls"><button id="v6BarcodeButton" type="button" aria-label="Barkod okut" title="Barkod okut" class="v6-scan-top"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16M7 10v4M10 10v4M14 10v4M17 10v4"/></svg></button><span class="version">V6.2</span></div></div></header>
 <nav>
 <button class="active" data-tab="quick"><span class="v6-nav-icon">▣</span><span>Satış</span></button>
 <button data-tab="finance"><span class="v6-nav-icon">▥</span><span>Muhasebe</span></button>
 <button data-tab="transactions"><span class="v6-nav-icon">≡</span><span>İşlemler</span></button>
+<button data-tab="catalog"><span class="v6-nav-icon">▦</span><span>Ürünlerim</span></button>
 <button data-tab="settings"><span class="v6-nav-icon">⚙</span><span>Ayarlar</span></button>
 </nav>
 <div id="v6BarcodeSheet" class="v6-overlay" hidden role="dialog" aria-modal="true" aria-label="Barkod ile ürün bul">
@@ -297,6 +327,27 @@ body.v6-price-open{overflow:hidden}
 <div class="card"><h2>Günlük Ekstra Giderler</h2><div id="txExpenses"></div></div>
 <div class="card" id="editPanel" hidden><h2 id="editTitle">İşlemi Düzenle</h2><div id="editBody"></div></div>
 </section>
+<section id="catalog" hidden>
+<div class="card">
+ <div class="v62-top"><div><h2>▦ Barkodlu Ürünlerim</h2><div class="sub">Sade ürün kataloğu · Satış ve muhasebeye bağlı</div></div><button id="catalogScan" class="v62-scan" type="button" aria-label="Kamerayla barkod okut" title="Barkod okut">▥</button></div>
+ <p class="v62-intro">Ürünü barkoduyla bir kez kaydet. Daha sonra kasada okuttuğunda fiyatı otomatik gelsin. Fiyatı buradan değiştirebilirsin.</p>
+ <div class="row between"><span class="sub" id="catalogCount">0 kayıtlı barkod</span><span class="v62-badge">Stok adedi tutulmaz</span></div>
+ <div class="v62-search"><input id="catalogSearch" type="search" placeholder="Ürün adı veya barkod ara" autocomplete="off" aria-label="Barkodlu ürünlerde ara"><button id="catalogNew" class="btn soft small" type="button">+ Yeni</button></div>
+ <div id="catalogList" class="v62-catalog-list"></div>
+</div>
+<div class="card" id="catalogFormCard">
+ <div class="v62-top"><h2 id="catalogFormTitle">Yeni Barkodlu Ürün</h2><button id="catalogClear" class="btn soft small" type="button">Temizle</button></div>
+ <div id="catalogStatus" aria-live="polite"></div>
+ <div class="stack">
+  <div><label for="catalogBarcode">Barkod</label><div class="row"><input id="catalogBarcode" type="text" inputmode="numeric" autocomplete="off" placeholder="Barkod numarası"><button id="catalogFind" class="btn soft small" type="button">Bul</button></div></div>
+  <div><label for="catalogName">Ürün adı</label><input id="catalogName" maxlength="90" placeholder="Ör. Çikolata 80 g"></div>
+  <div class="v62-formgrid"><div><label for="catalogCategory">Kategori</label><select id="catalogCategory"></select></div><div><label for="catalogPrice">Satış fiyatı (₺)</label><input id="catalogPrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div></div>
+  <details id="catalogProfitDetails"><summary>İstersen kâr hesabını da belirle</summary><div class="stack"><div><label for="catalogMethod">Kâr yöntemi</label><select id="catalogMethod"><option value="cost">Maliyet üzerinden</option><option value="percent">Satışın yüzdesi</option><option value="fixed">Sabit kâr / adet</option></select></div><div><label id="catalogValueLabel" for="catalogValue">Ürün maliyeti (₺)</label><input id="catalogValue" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Kârı bilmiyorsan boş bırak"></div></div></details>
+  <div class="note">Kâr bilgisi boş bırakılırsa ürünün kârı geçici olarak <b>0 ₺</b> hesaplanır. Gerçek kârı görmek için sonradan düzenle.</div>
+  <button id="catalogSave" class="btn good" type="button" style="width:100%">Ürünü Kaydet</button>
+ </div>
+</div>
+</section>
 <section id="settings" hidden>
 <div class="card"><h2>Ürün Yönetimi</h2><p class="sub">Ürün için maliyet, yüzde kâr veya adet başına sabit kâr belirle. Sabit kârda satış fiyatı değişse bile ürün kârı sabit kalır. Geçmiş satışlar değişmez.</p><div class="stack">
 <div><label>Ürün adı</label><input id="pName" maxlength="90" placeholder="Örneğin: Ice Latte"></div>
@@ -306,7 +357,7 @@ body.v6-price-open{overflow:hidden}
 <div><label>Ürün barkodu (isteğe bağlı)</label><input id="pBarcode" type="text" inputmode="numeric" autocomplete="off" placeholder="Barkod numarası"></div>
 <div class="note" id="pPreview">Kâr önizlemesi</div><div class="row"><button class="btn good grow" id="productSave">Ürünü Kaydet</button><button class="btn soft" id="productClear">Temizle</button></div>
 </div></div>
-<div class="card"><h2>Ürünlerim</h2><p class="sub">Silinen ürünler satış ekranından kaldırılır; eski satış kayıtları ve raporlar korunur.</p><div id="allProducts"></div></div>
+<div class="card"><h2>Tüm Ürünler (Ayarlar)</h2><p class="sub">Silinen ürünler satış ekranından kaldırılır; eski satış kayıtları ve raporlar korunur.</p><div id="allProducts"></div></div>
 <div class="card"><h2>Kategoriler</h2><p class="sub">Kategori adını Düzenle ile değiştirebilirsin. Kategoriyi silersen satış ekranından gizlenir. İçindeki ürünler ve geçmiş satışlar silinmez; kategoriyi geri getirebilirsin.</p><div id="categoriesSettings"></div><div class="line"></div><h3>Yeni Kategori Ekle</h3><div class="row"><input id="categoryName" placeholder="Kategori adı" maxlength="36"><button class="btn good" id="categoryAdd">Ekle</button></div></div>
 <div class="card"><h2>Yedekleme ve Verileri Koruma</h2><button class="btn good" id="downloadBackup" style="width:100%">Tüm Verileri JSON Yedekle</button><label style="margin-top:12px">Yedekten geri yükle</label><input id="restoreFile" type="file" accept=".json,application/json"><p class="note">Yedek almadan uygulamayı silme veya Safari verilerini temizleme. Geri yükleme mevcut kayıtların yerine geçer.</p></div>
 <details class="card"><summary><b>Geçmiş Kayıt Arşivi</b></summary><div id="legacyArchive"></div></details>
@@ -930,6 +981,85 @@ function txAction(action,key){let x;
  if(action.startsWith('edit-'))return openEdit(action.replace('edit-',''),key);
  if(action.startsWith('delete-')){if(!confirm("İşlem silinsin mi? Yedekte ve kayıt geçmişinde korunacak."))return;save(()=>{if(action==='delete-sale'){x.audit=x.audit||[];x.audit.push({at:new Date().toISOString(),action:'deleted'});x.deleted=true}else x.voided=true})}
  if(action.startsWith('restore-'))save(()=>{if(action==='restore-sale'){x.deleted=false;x.audit=x.audit||[];x.audit.push({at:new Date().toISOString(),action:'restored'})}else x.voided=false})}
+
+// V6.2 - Barkodlu Ürünlerim, separate view with shared cash register / accounting products.
+let catalogEditing=null;
+function catalogProducts(){return products().filter(p=>!p.deleted&&normalizeBarcode(p.barcode));}
+function catalogMethodLabel(){
+ const method=$('catalogMethod').value;
+ $('catalogValueLabel').textContent=method==='percent'?'Kâr oranı (%)':method==='fixed'?'Sabit kâr (₺ / adet)':'Ürün maliyeti (₺)';
+}
+function catalogClear(keepBarcode=false){
+ const existing=keepBarcode?normalizeBarcode($('catalogBarcode').value):'';
+ catalogEditing=null;
+ $('catalogFormTitle').textContent='Yeni Barkodlu Ürün';
+ $('catalogBarcode').value=existing;
+ $('catalogName').value='';$('catalogPrice').value='';$('catalogMethod').value='cost';$('catalogValue').value='';
+ $('catalogCategory').value=visibleCats().some(c=>c.id===chosenCat)?chosenCat:(visibleCats()[0]?.id||'');
+ $('catalogProfitDetails').open=false;
+ $('catalogStatus').textContent='';catalogMethodLabel();
+}
+function catalogFill(p){
+ catalogEditing=p.id;
+ $('catalogFormTitle').textContent='Ürünü Düzenle';
+ $('catalogBarcode').value=normalizeBarcode(p.barcode);
+ $('catalogName').value=p.name;
+ $('catalogPrice').value=p.price;
+ $('catalogCategory').value=p.category;
+ $('catalogMethod').value=p.profitPending?'cost':p.method;
+ $('catalogValue').value=p.profitPending?'':p.value;
+ $('catalogProfitDetails').open=!p.profitPending;
+ $('catalogStatus').textContent=p.name+' · Kayıtlı ürün. Değiştirip Kaydet diyebilirsin.';
+ catalogMethodLabel();
+ const card=$('catalogFormCard');card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderCatalog(){
+ const categorySelect=$('catalogCategory'),prior=categorySelect.value;
+ categorySelect.innerHTML=visibleCats().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+ // An inactive category may be visible when modifying old products; keep it selectable until user chooses another.
+ if(catalogEditing){const p=product(catalogEditing);if(p&&!visibleCats().some(c=>c.id===p.category))categorySelect.innerHTML+=`<option value="${esc(p.category)}" disabled>${esc(catName(p.category))} (gizli)</option>`;}
+ if([...categorySelect.options].some(o=>o.value===prior))categorySelect.value=prior;
+ else if([...categorySelect.options].some(o=>o.value===chosenCat))categorySelect.value=chosenCat;
+ const all=catalogProducts();$('catalogCount').textContent=all.length+' kayıtlı barkod';
+ const query=$('catalogSearch').value.trim().toLocaleLowerCase('tr-TR');
+ const rows=all.filter(p=>(p.name+' '+p.barcode+' '+catName(p.category)).toLocaleLowerCase('tr-TR').includes(query))
+ .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'tr'));
+ $('catalogList').innerHTML=rows.map(p=>`<div class="v62-catalog-item" data-catalog-item="${esc(p.id)}"><div class="v62-catalog-item-row"><div style="min-width:0"><b>${esc(p.name)}</b><small>▥ ${esc(normalizeBarcode(p.barcode))} · ${esc(catName(p.category))}${!p.active?' · Satışa kapalı':''}</small><small>${p.profitPending?'Kâr henüz tanımlanmadı':p.method==='cost'?'Maliyet: '+money(p.value):p.method==='percent'?'Kâr: %'+p.value:'Sabit kâr: '+money(p.value)+'/adet'}</small></div><strong>${money(p.price)}</strong></div><div class="v62-buttons"><button class="btn good small" data-catalog-sale="${esc(p.id)}" ${!p.active||cats().find(c=>c.id===p.category)?.deleted?'disabled':''}>Satışa Ekle</button><button class="btn soft small" data-catalog-edit="${esc(p.id)}">Düzenle</button><button class="btn soft small" data-catalog-remove="${esc(p.id)}">Sil</button></div></div>`).join('')||'<div class="empty">Henüz barkodlu ürün yok. Yukarıdaki barkod alanından bir ürün ekleyebilirsin.</div>';
+}
+function catalogLookup(typed){
+ const barcode=normalizeBarcode(typed||$('catalogBarcode').value);
+ if(!barcode){alert('Önce barkod gir veya kamerayla okut.');return}
+ const found=products().find(p=>!p.deleted&&normalizeBarcode(p.barcode)===barcode);
+ if(found){catalogFill(found)}
+ else {catalogClear();$('catalogBarcode').value=barcode;$('catalogStatus').textContent='Yeni barkod. Ürün adını ve fiyatını girerek kaydedebilirsin.';$('catalogName').focus({preventScroll:true});}
+}
+function catalogSave(){
+ const barcode=normalizeBarcode($('catalogBarcode').value);
+ const name=$('catalogName').value.trim(),cat=$('catalogCategory').value;
+ const priceRaw=$('catalogPrice').value.trim(),price=num(priceRaw);
+ const valueRaw=$('catalogValue').value.trim(),pending=!valueRaw;
+ const method=pending?'fixed':$('catalogMethod').value;
+ const value=pending?0:num(valueRaw);
+ if(!barcode||!name||priceRaw===''||!Number.isFinite(price)||price<0||!visibleCats().some(c=>c.id===cat)||!Number.isFinite(value)||value<0||(method==='percent'&&value>100)){
+  alert('Barkod, ürün adı, kategori ve geçerli satış fiyatını doldur. Kâr alanı isteğe bağlıdır.');return;
+ }
+ if(products().some(p=>!p.deleted&&normalizeBarcode(p.barcode)===barcode&&String(p.id)!==String(catalogEditing))){
+  alert('Bu barkod başka bir ürüne kayıtlı. İstersen o ürünü düzenle.');return;
+ }
+ const wasEdit=!!catalogEditing;
+ if(save(()=>{
+  if(catalogEditing){const p=product(catalogEditing);if(!p)throw Error('Ürün bulunamadı');Object.assign(p,{barcode,name,price:round(price),category:cat,method,value:round(value),profitPending:pending});}
+  else products().push({id:id(),barcode,name,category:cat,price:round(price),method,value:round(value),active:true,profitPending:pending});
+ })){
+  catalogClear();$('catalogStatus').textContent=(wasEdit?'Ürün güncellendi.':'Ürün kaydedildi.')+' Hızlı Satış’ta barkoduyla bulunabilir.';
+  renderCatalog();
+ }
+}
+function catalogSale(id){
+ const p=product(id);if(!p||!p.active||p.deleted||cats().find(c=>c.id===p.category)?.deleted)return alert('Ürün satışa kapalı veya kategorisi gizli.');
+ switchTab('quick');chosenCat=p.category;chooseProduct(p.id);
+}
+
 function renderSettings(){const selected=prodEditing?product(prodEditing):null;
  $("pCategory").innerHTML=visibleCats().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
  if(selected&&cats().find(c=>c.id===selected.category)?.deleted)$("pCategory").innerHTML+=`<option value="${esc(selected.category)}" disabled>${esc(catName(selected.category))} (silindi; başka kategori seç)</option>`;
@@ -1041,7 +1171,7 @@ function restoreBackup(e){const file=e.target.files?.[0];if(!file)return;const r
  finally{e.target.value=""}
  };reader.readAsText(file);
 }
-function refresh(){renderShop();renderFinance();renderTransactions();renderSettings();v516Render()}
+function refresh(){renderShop();renderFinance();renderTransactions();renderSettings();renderCatalog();v516Render()}
 function switchTab(name){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll("main > section").forEach(s=>s.hidden=s.id!==name);refresh()}
 function shiftReport(n){const type=$("reportPeriod").value;
  if(type==="day")$("reportAnchor").value=dayAdd($("reportAnchor").value,n);
@@ -1052,6 +1182,21 @@ function shiftReport(n){const type=$("reportPeriod").value;
 }
 // EVENTS
 for(const b of document.querySelectorAll("nav button"))b.addEventListener("click",()=>switchTab(b.dataset.tab));
+
+$('catalogScan').addEventListener('click',()=>v6OpenBarcode('catalog'));
+$('catalogFind').addEventListener('click',()=>catalogLookup());
+$('catalogBarcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();catalogLookup();}});
+$('catalogNew').addEventListener('click',()=>{catalogClear();$('catalogFormCard').scrollIntoView({behavior:'smooth',block:'start'});$('catalogBarcode').focus({preventScroll:true});});
+$('catalogClear').addEventListener('click',()=>catalogClear());
+$('catalogMethod').addEventListener('change',catalogMethodLabel);
+$('catalogSearch').addEventListener('input',renderCatalog);
+$('catalogSave').addEventListener('click',catalogSave);
+$('catalogList').addEventListener('click',e=>{
+ const sale=e.target.closest('[data-catalog-sale]');if(sale){catalogSale(sale.dataset.catalogSale);return;}
+ const edit=e.target.closest('[data-catalog-edit]');if(edit){const p=product(edit.dataset.catalogEdit);if(p)catalogFill(p);return;}
+ const del=e.target.closest('[data-catalog-remove]');if(del){deleteProduct(del.dataset.catalogRemove);if(String(catalogEditing)===String(del.dataset.catalogRemove))catalogClear();renderCatalog();}
+});
+
 $("categoriesQuick").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)chooseCategory(b.dataset.cat)});
 $("productsQuick").addEventListener("click",e=>{
  const selected=e.target.closest("[data-v6-select]");
@@ -1255,9 +1400,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("v6PriceSheet").
 
 // V6 minimalist top barcode button. Keep original barcode decoder and data logic intact.
 const v6Sheet=$("v6BarcodeSheet");
-let v6LastFocus=null;
-function v6OpenBarcode(){
- switchTab("quick");
+let v6LastFocus=null, v6BarcodePurpose="sale";
+function v6OpenBarcode(purpose="sale"){
+ v6BarcodePurpose=purpose=== "catalog"?"catalog":"sale";
+ switchTab(v6BarcodePurpose==="catalog"?"catalog":"quick");
+ $("v6BarcodeSheet").querySelector(".v6-sheet-head b").textContent=v6BarcodePurpose==="catalog"?"Ürün Barkodu Oku":"Barkodlu Satış";
  v6LastFocus=document.activeElement;
  v6Sheet.hidden=false;
  toggleBarcodePanel(true);
@@ -1276,7 +1423,7 @@ function v6CloseBarcode(){
 $("v6BarcodeSlot").appendChild($("barcodePanel"));
 const oldBarcodeFrame=V516_PANELS.get("quick-1");
 if(oldBarcodeFrame)oldBarcodeFrame.frame.style.display="none";
-$("v6BarcodeButton").addEventListener("click",v6OpenBarcode);
+$("v6BarcodeButton").addEventListener("click",()=>v6OpenBarcode("sale"));
 $("v6BarcodeClose").addEventListener("click",v6CloseBarcode);
 $("v6BarcodeBackdrop").addEventListener("click",v6CloseBarcode);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!v6Sheet.hidden)v6CloseBarcode()});
@@ -1284,6 +1431,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!v6Sheet.hidden)v6C
 // so the user's existing price/customization control can be used immediately.
 const v6OriginalBarcodeLookup=barcodeLookup;
 barcodeLookup=function(code){
+ if(v6BarcodePurpose==='catalog'){
+  const number=normalizeBarcode(code||$('barcodeInput').value);
+  if(!number)return alert('Barkod numarasını gir veya okut.');
+  v6CloseBarcode();
+  catalogLookup(number);
+  return;
+ }
  v6OriginalBarcodeLookup(code);
  if(chosenId&& !$("barcodeNotFound").hidden)v6Sheet.hidden=false;
  else if(chosenId&&$("barcodeNotFound").hidden)v6CloseBarcode();
@@ -1298,6 +1452,7 @@ const TODAY=dayKey();
 $("reportAnchor").value=TODAY;$("rangeStart").value=monthOf(TODAY)+"-01";$("rangeEnd").value=TODAY;
 $("productsMonth").value=monthOf(TODAY)<"2026-12"?"2026-12":monthOf(TODAY);$("expenseDay").value=TODAY;$("txDay").value=TODAY;$("productDay").value=TODAY;$("dailyCiroDay").value=TODAY;
 refresh();
+catalogClear();
 </script>
 </body>
 </html>
